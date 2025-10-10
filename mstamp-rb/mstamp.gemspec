@@ -1,0 +1,46 @@
+# frozen_string_literal: true
+
+require_relative "lib/mstamp/version"
+
+Gem::Specification.new do |spec|
+  spec.name        = "mstamp"
+  spec.version     = Mstamp::VERSION
+  spec.authors     = ["Your Name"]
+  spec.email       = ["your.email@example.com"]
+
+  spec.summary     = "Fast, cross-language file mtime aggregation library"
+  spec.description = "Get the latest modification time across directories, files, or glob patterns with nanosecond precision. Built with Rust for maximum performance."
+  spec.homepage    = "https://github.com/yourusername/mstamp"
+  spec.license     = "MIT"
+  spec.required_ruby_version = ">= 3.0.0"
+
+  spec.metadata["homepage_uri"] = spec.homepage
+  spec.metadata["source_code_uri"] = spec.homepage
+  spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/main/CHANGELOG.md"
+
+  # Specify which files should be added to the gem when it is released.
+  spec.files = Dir[
+    "lib/**/*",
+    "ext/**/*",
+    "Cargo.toml",
+    "src/**/*",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ]
+
+  spec.bindir = "exe"
+  spec.executables = []
+  spec.require_paths = ["lib"]
+
+  # Native extension
+  spec.extensions = ["extconf.rb"]
+
+  # Runtime dependencies
+  spec.add_dependency "rb_sys", "~> 0.9"
+
+  # Development dependencies
+  spec.add_development_dependency "rake", "~> 13.0"
+  spec.add_development_dependency "rake-compiler", "~> 1.2"
+  spec.add_development_dependency "rspec", "~> 3.0"
+end

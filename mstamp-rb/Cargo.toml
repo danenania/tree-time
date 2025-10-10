@@ -1,0 +1,13 @@
+[package]
+name = "mstamp"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "mstamp"
+crate-type = ["cdylib"]
+
+[dependencies]
+mstamp-core = { path = "../mstamp-core" }
+magnus = "0.8"
+chrono = "0.4"

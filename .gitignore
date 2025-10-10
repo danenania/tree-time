@@ -1,1 +1,34 @@
 target
+
+# Ruby
+*.gem
+*.rbc
+/.config
+/coverage/
+/InstalledFiles
+/pkg/
+/spec/reports/
+/spec/examples.txt
+/test/tmp/
+/test/version_tmp/
+/tmp/
+
+# RSpec
+.rspec_status
+
+# Bundler
+/.bundle/
+/vendor/bundle
+
+# Ruby native extensions
+*.bundle
+*.so
+*.o
+*.a
+mkmf.log
+
+# macOS
+.DS_Store
+
+# Gem build artifacts
+Gemfile.lock
