@@ -4,6 +4,8 @@
 require_relative "mstamp/mstamp"
 require_relative "mstamp/version"
 
+require "time"
+
 # Fast, cross-language file mtime aggregation library
 #
 # This module provides functions to get the latest modification time across
@@ -26,4 +28,38 @@ require_relative "mstamp/version"
 #   puts Mstamp.latest_mtime(["lib"], gitignore: true, exclude: ["*.tmp"])
 module Mstamp
   class Error < StandardError; end
+
+  class << self
+    alias_method :__native_latest_mtime, :latest_mtime
+    alias_method :__native_latest_mtime_ms, :latest_mtime_ms
+    alias_method :__native_latest_mtime_time, :latest_mtime_time
+    alias_method :__native_latest_mtime_rfc3339, :latest_mtime_rfc3339
+
+    def latest_mtime(paths, options = nil)
+      __native_latest_mtime(ensure_paths_array(paths), options)
+    end
+
+    def latest_mtime_ms(paths, options = nil)
+      __native_latest_mtime_ms(ensure_paths_array(paths), options)
+    end
+
+    def latest_mtime_time(paths, options = nil)
+      __native_latest_mtime_time(ensure_paths_array(paths), options)
+    end
+
+    def latest_mtime_rfc3339(paths, options = nil)
+      __native_latest_mtime_rfc3339(ensure_paths_array(paths), options)
+    end
+
+    private
+
+    def ensure_paths_array(paths)
+      paths_array = Array(paths)
+      if paths_array.empty?
+        raise ArgumentError, "no paths were checked: provide at least one path or glob"
+      end
+
+      paths_array
+    end
+  end
 end
