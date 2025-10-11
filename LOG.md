@@ -183,9 +183,113 @@
 **Key Achievement:** No actual uploads performed, all validations passed. Ready for production release.
 
 #### Commits
-1. (pending) - Complete Phase 3: Publish scripts with dry-run validation
+1. `dde3592` - Complete Phase 3: Publish scripts with dry-run validation
 
 **Phase 3: ✅ COMPLETE**
+
+---
+
+### Phase 4: CLI Distribution via cargo-dist
+
+**Status:** ✅ COMPLETE
+
+#### Initial Setup
+
+**Installed cargo-dist** ✅
+- Installed cargo-dist v0.22.1 locally via `cargo install`
+- GitHub Actions workflow automatically installs cargo-dist via official installer
+
+#### Configuration (Incremental Validation)
+
+**Task 1: Add metadata to mstamp-cli** ✅
+- Added description, homepage, repository, authors, license to mstamp-cli/Cargo.toml
+- Required for Homebrew formula generation
+
+**Task 2: Generate GitHub workflow** ✅
+- Ran `cargo dist generate` to create `.github/workflows/release.yml`
+- Workflow includes:
+  - Automatic cargo-dist installation
+  - Multi-platform builds (Linux x86_64/aarch64, macOS x86_64/aarch64)
+  - GitHub Release creation
+  - Homebrew formula publication
+  - Shell installer generation
+
+**Task 3: Workspace restructuring** ✅
+- **Problem:** cargo-dist was trying to build entire workspace, including Python and Node.js bindings
+- **Issue #1:** Python (PyO3) failed to link on macOS - missing Python symbols
+- **Issue #2:** Linux cross-compile failed - requires PYO3_CROSS_PYTHON_VERSION
+- **Root cause:** Language bindings have special build requirements that conflict with cargo cross-compilation
+- **Solution:** Removed mstamp-py and mstamp-node from workspace members
+  - Added `[workspace]` to mstamp-py/Cargo.toml (independent workspace)
+  - Added `[workspace]` to mstamp-node/Cargo.toml (independent workspace)
+  - Updated root Cargo.toml to only include mstamp-core and mstamp-cli
+  - Language bindings will be built via their native toolchains (maturin, npm) in Phase 6
+
+#### Build Scripts
+
+**Created build_binaries.sh** ✅
+- Wraps `cargo dist build --artifacts=local`
+- Checks for cargo-dist installation
+- Handles cross-compilation failures gracefully (expected on macOS for Linux targets)
+- Shows successfully built binaries
+- Tested locally: macOS aarch64 binary builds successfully (1.8MB)
+
+**Created release_cli.sh** ✅
+- Helper script for creating and pushing release tags
+- Validates semver format
+- Checks for uncommitted changes
+- Confirms with user before pushing
+- Includes instructions for monitoring GitHub Actions
+- Triggers `.github/workflows/release.yml` on tag push
+
+#### Testing & Verification
+
+**Local build test** ✅
+- macOS aarch64 binary: ✅ Built successfully (1.8MB)
+- Linux cross-compile: ⚠️ Expected failure (will be handled by GitHub Actions Linux runners)
+- Binary smoke test: ✅ `mstamp --version` works correctly
+
+**Cargo-dist plan verification** ✅
+```
+announcing v0.1.0
+  mstamp-cli 0.1.0
+    - source.tar.gz + checksum
+    - mstamp-cli-installer.sh (shell installer)
+    - mstamp-cli.rb (Homebrew formula)
+    - binaries for 4 platforms + checksums
+```
+
+#### Key Decisions
+
+**Workspace Structure**
+- **Decision:** Exclude language bindings (mstamp-py, mstamp-node) from root workspace
+- **Rationale:**
+  - cargo-dist builds with `--workspace` flag
+  - Language bindings have complex cross-compilation requirements
+  - Python needs Python interpreter for each target platform
+  - Node.js needs Node.js for each target platform
+  - These dependencies aren't available in cargo cross-compilation environment
+- **Implementation:**
+  - Language bindings are independent workspaces (like mstamp-rb)
+  - Built via their native toolchains (maturin, npm, rake)
+  - Published separately in Phase 6
+  - Root workspace only includes mstamp-core and mstamp-cli
+
+**Cross-Compilation Strategy**
+- **Decision:** Accept that local builds only work for native platform
+- **Rationale:**
+  - Cross-compiling from macOS to Linux requires special linker setup
+  - GitHub Actions provides native runners for each platform
+  - cargo-dist workflow already handles this automatically
+- **Implementation:**
+  - build_binaries.sh uses `|| true` to continue on cross-compile errors
+  - GitHub Actions will build all platforms on native runners
+  - Local testing focuses on verifying the script logic works
+
+#### Commits
+1. (pending) - Complete Phase 4: CLI distribution via cargo-dist
+
+**Phase 4: ✅ COMPLETE**
 
 ---
 

@@ -2,6 +2,11 @@
 name = "mstamp-cli"
 version = "0.1.0"
 edition = "2024"
+description = "A flexible file timestamping utility"
+homepage = "https://github.com/danenania/mstamp"
+repository = "https://github.com/danenania/mstamp"
+authors = ["Dane Schneider"]
+license = "MIT"
 
 [dependencies]
 mstamp-core = { path = "../mstamp-core" }

@@ -2,10 +2,12 @@
 members = [
     "mstamp-core",
     "mstamp-cli",
-    "mstamp-node",
-    "mstamp-py",
 ]
-# mstamp-rb excluded: built via bundle exec rake, not cargo
+# Language bindings excluded from workspace - they have special build requirements:
+# - mstamp-node: built via npm (napi-rs)
+# - mstamp-py: built via maturin (PyO3)
+# - mstamp-rb: built via bundle exec rake (magnus)
+# They will be published independently in Phase 6
 resolver = "2"
 
 [workspace.package]
@@ -20,6 +22,11 @@ opt-level = 3
 lto = true
 codegen-units = 1
 strip = true
+
+# The profile that 'cargo dist' will build with
+[profile.dist]
+inherits = "release"
+lto = "thin"
 
 [workspace.metadata.dist]
 # cargo-dist configuration

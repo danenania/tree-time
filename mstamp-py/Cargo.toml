@@ -11,3 +11,6 @@ crate-type = ["cdylib"]
 mstamp-core = { path = "../mstamp-core" }
 pyo3 = { version = "0.22", features = ["extension-module", "chrono"] }
 chrono = "0.4"
+
+# Independent workspace - not part of root workspace
+[workspace]
