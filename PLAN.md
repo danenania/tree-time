@@ -53,19 +53,19 @@ Implement a complete, reproducible, minimal pipeline for building, testing, publ
 
 ---
 
-## Phase 3: Dry-Run Publish Scripts ⚠️ GATE: all dry-runs must pass
+## Phase 3: Dry-Run Publish Scripts ✅ COMPLETE
 
-### 3.1 Publish Scripts
-- ⏳ Create `scripts/publish_crates.sh` - publish mstamp-core with `--dry-run`
-- ⏳ Create `scripts/publish_npm.sh` - npm publish with `--dry-run`
-- ⏳ Create `scripts/publish_pypi.sh` - maturin build + twine check
-- ⏳ Create `scripts/publish_ruby.sh` - gem build + inspect (dry-run)
+### 3.1 Publish Scripts ✅
+- ✅ Create `scripts/publish_crates.sh` - publish mstamp-core with `--dry-run`
+- ✅ Create `scripts/publish_npm.sh` - npm publish with `--dry-run`
+- ✅ Create `scripts/publish_pypi.sh` - maturin build + twine check
+- ✅ Create `scripts/publish_ruby.sh` - gem build + inspect (dry-run)
 
-### 3.2 Dry-Run Verification
-- ⏳ Create `scripts/test_dry_run.sh` - run all publish scripts in dry-run mode
-- ⏳ Verify all scripts print expected output (version, file size, metadata)
-- ⏳ **GATE:** All dry-run tests must pass (no actual uploads)
-- ⏳ Commit: "Complete Phase 3: Publish scripts with dry-run validation"
+### 3.2 Dry-Run Verification ✅
+- ✅ Create `scripts/test_dry_run.sh` - run all publish scripts in dry-run mode
+- ✅ Verify all scripts print expected output (version, file size, metadata)
+- ✅ **GATE:** All dry-run tests must pass (no actual uploads)
+- ✅ Commit: "Complete Phase 3: Publish scripts with dry-run validation"
 
 **Phase 3 Deliverables:** All publish scripts validated via dry-run, no network uploads.
 
