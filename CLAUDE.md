@@ -326,6 +326,97 @@ Maintain these files to manage context and track progress across sessions:
 - Commit both files with other work
 - Read both files at the start of a new session
 
+### Process Documentation First
+**CRITICAL:** When starting any multi-step plan that requires process document updates:
+1. **Update process documents FIRST** (Phase 0 or Phase 1)
+2. Update PLAN.md with the full phase structure and deliverables
+3. Update LOG.md with rationale, technology choices, and approach
+4. Update CLAUDE.md with any new patterns or guidelines
+5. **THEN** begin implementation
+
+**Why this matters:**
+- Process documents inform and guide subsequent implementation steps
+- Decisions documented upfront prevent revisiting them later
+- Technology rationales help when debugging issues
+- Team members (or future you) understand the "why" behind choices
+
+## Core Principle: Cross-Platform Build Validation
+
+When building artifacts for multiple platforms (OS/architecture combinations), follow the **Build → Upload → Test** pattern:
+
+### The Pattern
+
+**Build Matrix:**
+- Use GitHub Actions matrix strategy to build on native runners when possible
+- For cross-compilation, use official tooling (cargo-dist, maturin-action, napi-rs, rake-compiler-dock)
+- Upload ALL artifacts from matrix builds, even if tests haven't run yet
+
+**Artifact Upload:**
+- Upload to GitHub Actions artifacts after each build
+- Use descriptive names: `artifacts-python-wheels`, `artifacts-ruby-gems-x86_64-linux`
+- This preserves build output for smoke testing
+
+**Smoke Test Matrix:**
+- Separate job that runs AFTER all builds complete
+- Downloads artifacts for the current platform
+- Installs package and verifies basic functionality
+- Tests on multiple OSes (ubuntu, macos, windows as appropriate)
+
+### Example: Python Wheels
+
+```yaml
+jobs:
+  build-python-wheels:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-13, macos-14]
+        python: ['3.9', '3.10', '3.11', '3.12']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: PyO3/maturin-action@v1
+        # Builds wheel for this OS/Python combo
+      - uses: actions/upload-artifact@v4
+        # Uploads wheel to artifacts
+
+  test-python-wheels:
+    needs: build-python-wheels
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@v4
+        # Downloads ALL wheels
+      - run: |
+          # Install platform-specific wheel
+          pip install ./artifacts/mstamp-*-$PLATFORM-*.whl
+          # Verify it works
+          python -c "import mstamp; print(mstamp.__version__)"
+```
+
+### Key Guidelines
+
+**Platform Testing:**
+- Can't test ALL builds on ALL platforms (e.g., can't test macOS wheel on Linux)
+- Test each platform on its native runner (macOS wheel on macos-latest)
+- Assumes cross-builds work if native builds work and tool is trusted
+
+**Official Actions:**
+- Prefer official GitHub Actions from projects (maturin-action, napi-rs)
+- These are battle-tested and handle edge cases
+- Document in LOG.md WHY each action was chosen
+
+**Incremental by Platform:**
+- Validate one language at a time (Python → Ruby → Node)
+- Within each language, verify platform matrix works before proceeding
+- Don't move to next language until current one fully validated
+
+**Gates:**
+- After implementing cross-platform builds: Run staging workflow
+- Verify artifacts are created for ALL expected platforms
+- Verify smoke tests pass on ubuntu + macos (+ windows for Node.js)
+- Don't proceed until gate passes
+
 ## Remember
 
 The goal is **predictable, maintainable progress**, not just "making it work somehow." A clean problem report that leads to the right solution is better than 20 failed experiments.

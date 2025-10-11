@@ -513,6 +513,136 @@ Publishing jobs gracefully skip if secrets are not configured, allowing partial 
 7. When ready for production: push tag matching version pattern
 
 #### Commits
-1. (pending) - Complete Phase 6: CI/CD workflows
+1. `6d85517` - Complete Phase 6: CI/CD workflows
 
 **Phase 6: ✅ COMPLETE**
+
+---
+
+### Phase 7: Prebuilt Language Bindings
+
+**Status:** 🔄 IN PROGRESS
+
+**Started:** 2025-10-10
+
+#### Problem Statement
+
+Currently, language bindings (Python, Ruby, Node.js) require users to have:
+- Rust toolchain installed
+- Platform-specific build tools (Python dev headers, Ruby dev headers, Node build tools)
+- Correct environment configuration
+
+This creates a high barrier to entry for users who just want `pip install mstamp`, `gem install mstamp`, or `npm install mstamp` to work out of the box.
+
+**Goal:** Publish prebuilt binaries for all major platforms so users can install without any Rust or build tool dependencies.
+
+#### Technology Choices & Rationale
+
+**1. Python: maturin-action (PyO3/maturin official GitHub Action)**
+- **Why:** Official action from PyO3 ecosystem, battle-tested, handles manylinux
+- **Platforms:** macOS (x86_64, aarch64), Linux (x86_64, aarch64, musllinux for Alpine)
+- **Python versions:** 3.9, 3.10, 3.11, 3.12 (maturin-action standard range)
+- **Output:** Binary wheels (.whl) that include compiled Rust extension
+- **Advantages:**
+  - Handles complex manylinux container builds automatically
+  - Supports matrix builds across OS/arch/Python version
+  - Integrates directly with `maturin publish`
+  - No manual Docker setup needed
+
+**2. Ruby: rake-compiler-dock (Ruby standard for cross-compilation)**
+- **Why:** Established Ruby ecosystem tool for building native gems
+- **Platforms:** x86_64-linux, arm64-darwin, x86_64-darwin
+- **Output:** Platform-specific native gems (mstamp-0.1.0-x86_64-linux.gem, etc.)
+- **Advantages:**
+  - Docker-based isolation ensures clean builds
+  - Standard approach used by many gems (nokogiri, sqlite3, etc.)
+  - Handles all platform-specific compilation details
+  - Works with existing Rakefile and rb_sys setup
+- **Note:** aarch64-linux (Linux ARM) is optional - can add if demand exists
+
+**3. Node.js: napi-rs official GitHub Action**
+- **Why:** Official tooling from napi-rs ecosystem, handles all platforms including Windows
+- **Platforms:** macOS (x86_64, aarch64), Linux (x86_64, aarch64), Windows (x86_64)
+- **Output:** Prebuilt `.node` binaries packaged in npm tarball
+- **Advantages:**
+  - Handles Windows builds seamlessly (hardest platform for Rust cross-compilation)
+  - Supports cross-compilation for Linux aarch64
+  - Integrates with package.json napi configuration
+  - Users get native performance with zero build time
+
+#### Implementation Approach
+
+**Phase 0: Process Documentation (COMPLETE)**
+- ✅ Updated PLAN.md with Phase 7 structure (all sub-phases documented)
+- ✅ Started LOG.md with rationale and technology choices
+- 🔄 Update CLAUDE.md with cross-platform build patterns (pending)
+- **Commit:** "Phase 7 planning: Document prebuilt package approach"
+
+**Phase 7.1: Python Wheels**
+- Replace current publish-pypi job (single ubuntu build) with maturin-action matrix
+- Build wheels for 2 OS × 2 arch × 4 Python versions = 16 wheels
+- Add staging workflow jobs: build-python-wheels + test-python-wheels
+- Smoke test: Download wheel, `pip install`, verify `import mstamp`
+- **GATE:** All wheels install without Rust on ubuntu + macos
+
+**Phase 7.2: Ruby Native Gems**
+- Update Rakefile with rake-compiler cross-compilation tasks
+- Replace current publish-rubygems job with Docker-based matrix build
+- Build 3 platform-specific gems (Linux x86_64, macOS x86_64, macOS arm64)
+- Add staging workflow jobs: build-ruby-gems + test-ruby-gems
+- Smoke test: Download gem, `gem install`, verify `require 'mstamp'`
+- **GATE:** All gems install without dev tools on ubuntu + macos
+
+**Phase 7.3: Node.js Prebuilt Binaries**
+- Update package.json with napi-rs prebuild configuration
+- Replace current publish-npm job with napi-rs action matrix
+- Build 5 platform binaries (2 macOS + 2 Linux + 1 Windows)
+- Add staging workflow jobs: build-node-prebuilds + test-node-packages
+- Smoke test: Download tarball, `npm install`, verify `require('mstamp')`
+- **GATE:** All prebuilds work on ubuntu + macos + windows
+
+**Phase 7.4: Unified Validation**
+- Add install-smoke-tests job that tests all three languages on all platforms
+- Update staging draft release notes to list all prebuilt artifacts
+- Generate summary artifact showing which platforms/languages passed
+- **GATE:** Complete cross-platform matrix passes (3 languages × 3 OS = 9 combinations)
+
+#### Expected Artifact Counts
+
+**Python wheels:**
+- macOS x86_64: 4 wheels (Python 3.9, 3.10, 3.11, 3.12)
+- macOS aarch64: 4 wheels
+- Linux x86_64: 4 wheels (manylinux_2_17)
+- Linux aarch64: 4 wheels (manylinux_2_17)
+- Optional musllinux: 8 wheels (x86_64 + aarch64 × 4 Python versions)
+- **Total:** 16-24 wheels
+
+**Ruby native gems:**
+- x86_64-linux: 1 gem
+- arm64-darwin: 1 gem
+- x86_64-darwin: 1 gem
+- **Total:** 3 gems
+
+**Node.js prebuilt binaries:**
+- All binaries packaged in single tarball with platform detection
+- macOS x86_64: 1 .node binary
+- macOS aarch64: 1 .node binary
+- Linux x86_64: 1 .node binary
+- Linux aarch64: 1 .node binary
+- Windows x86_64: 1 .node binary
+- **Total:** 1 tarball with 5 .node binaries
+
+#### Current Progress
+
+- ✅ Phase 0 started: PLAN.md updated, LOG.md started
+- ⏳ Phase 0 in progress: CLAUDE.md updates pending
+- ⏳ Phase 1-4: Not started
+
+#### Commits
+1. (pending) - Phase 7 planning: Document prebuilt package approach
+2. (pending) - Complete Phase 7.1: Python prebuilt wheels via maturin-action
+3. (pending) - Complete Phase 7.2: Ruby native gems via rake-compiler-dock
+4. (pending) - Complete Phase 7.3: Node.js prebuilt binaries via napi-rs
+5. (pending) - Complete Phase 7: Prebuilt packages for all language bindings
+
+**Phase 7: 🔄 IN PROGRESS**
