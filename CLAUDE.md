@@ -173,6 +173,38 @@ Commits serve as save points and progress markers. Follow these guidelines:
 - ❌ Half-finished experiments
 - ❌ Code that doesn't build or pass tests (except when explicitly creating a failing test first in TDD)
 
+## Project Documentation
+
+Maintain these files to manage context and track progress across sessions:
+
+### PLAN.md - The Current Plan
+- Contains the full project plan with all phases and steps
+- Mark completed items with ✅
+- Mark in-progress items with 🔄
+- Update continuously as work progresses
+- Serves as the single source of truth for what's done and what's next
+
+### LOG.md - Project Journal
+- Append-only log of all work done
+- Include: what was accomplished, issues encountered, solutions tried
+- Add timestamps for session boundaries
+- Record both successes and failures
+- Include relevant error messages and fixes
+- This is your memory across sessions
+
+### Why This Matters
+- Long projects span multiple sessions with context resets
+- PLAN.md lets you quickly see where you are
+- LOG.md prevents repeating mistakes
+- Both files help diagnose issues by showing history
+- User can review progress without reading full chat history
+
+### Maintenance Guidelines
+- Update PLAN.md after completing each major step
+- Append to LOG.md throughout the session
+- Commit both files with other work
+- Read both files at the start of a new session
+
 ## Remember
 
 The goal is **predictable, maintainable progress**, not just "making it work somehow." A clean problem report that leads to the right solution is better than 20 failed experiments.
