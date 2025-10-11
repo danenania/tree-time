@@ -235,6 +235,27 @@ If you realize you've made too many exploratory changes:
 - Each phase has explicit gates - respect them
 - Failing tests indicate something is wrong - don't bypass them
 
+### Ruby-Specific Requirements
+
+**IMPORTANT:** Always use rbenv Ruby, NOT system Ruby.
+
+- System Ruby: `/usr/bin/ruby` (version 2.6.x) - ❌ DON'T USE
+- rbenv Ruby: `~/.rbenv/shims/ruby` (version from `.ruby-version`) - ✅ USE THIS
+
+**How to ensure rbenv Ruby is used:**
+```bash
+# In bash commands, always initialize rbenv first:
+eval "$(rbenv init -)" && bundle install
+
+# Or use full path to rbenv shims:
+~/.rbenv/shims/bundle install
+```
+
+**Why this matters:**
+- System Ruby has old bundler (1.17.2) and permission issues
+- rbenv Ruby has correct bundler version (2.6.7) and proper permissions
+- Gemfile.lock requires bundler 2.6.7
+
 ## Commit Discipline
 
 Commits serve as save points and progress markers. Follow these guidelines:

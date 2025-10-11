@@ -68,7 +68,7 @@ echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "  5/5: Ruby (mstamp-rb)"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-if (cd mstamp-rb && gem install bundler:2.6.7 --user-install 2>/dev/null || true && bundle install && bundle exec rake compile && bundle exec rake test); then
+if (cd mstamp-rb && eval "$(rbenv init -)" && bundle install && bundle exec rake compile && bundle exec rake spec); then
     echo "✅ Ruby passed"
 else
     echo "❌ Ruby failed"
