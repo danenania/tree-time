@@ -2,6 +2,44 @@
 
 This document provides guidelines for AI assistants (like Claude) working on this codebase to ensure predictable, maintainable development practices.
 
+## Core Principle: Strict Scope Discipline
+
+**Do ONLY what is explicitly specified in PLAN.md.** Do not add scope, do not "improve" things that aren't broken, do not freelance.
+
+### What This Means
+
+- ✅ Follow PLAN.md step-by-step exactly as written
+- ✅ If something seems worth doing but isn't in the plan, add it to IDEAS.md
+- ✅ Ask for approval before adding any scope beyond what's specified
+- ✅ Make the MINIMUM changes necessary to fulfill requirements
+- ❌ Don't fix linting issues unless "fix linting" is in the plan
+- ❌ Don't refactor working code unless "refactor" is in the plan
+- ❌ Don't add features unless explicitly requested
+- ❌ Don't "improve" code that's already tested and working
+
+### Example: The Linting Trap
+
+If the plan says "create build scripts that run tests," that means:
+- Create the scripts
+- Run the tests
+- Make sure tests pass
+
+It does NOT mean:
+- Fix all clippy warnings
+- Refactor code to be more idiomatic
+- Improve test coverage
+- Add documentation
+
+Those might be good ideas, but they're not in scope. Add them to IDEAS.md instead.
+
+### When You Have Suggestions
+
+If you notice something that could be improved:
+1. Add it to IDEAS.md with context
+2. Mention it briefly to the user
+3. Wait for approval before implementing
+4. Do NOT just go ahead and do it
+
 ## Core Principle: Stop When Stuck
 
 When an approach isn't working, **stop and report** rather than making many iterative fix attempts. This prevents the codebase from ending up in a confused state that's hard to reason about.
@@ -116,6 +154,68 @@ Which direction should I take?
 - ✅ Use problem reports as scratch pads for thinking
 - ✅ Ask for high-level direction before major changes
 - ✅ Keep codebase state clean and understandable
+
+## Core Principle: Incremental Validation
+
+When working on a multi-step task where each sub-task can be independently tested, **focus on ONE sub-task at a time**. Get it fully working and validated before moving to the next.
+
+### The One-At-A-Time Rule
+
+**DO:**
+1. Identify all sub-tasks that need to be completed
+2. Pick ONE sub-task to work on
+3. Make changes ONLY for that sub-task
+4. Test and verify that ONLY that sub-task works
+5. Commit if appropriate
+6. Move to the next sub-task
+7. Repeat
+
+**DON'T:**
+- ❌ Try to fix multiple failing tests at once
+- ❌ Make changes across multiple components simultaneously
+- ❌ Move on before verifying the current task works
+- ❌ Accept "partial success" - either it works or it doesn't
+
+### Example: Multi-Language Test Suite
+
+**Wrong approach:**
+```bash
+# Fix Python, Ruby, and Node.js issues all at once
+# Run test_all.sh
+# See multiple failures
+# Try to debug all of them together
+```
+
+**Right approach:**
+```bash
+# Step 1: Fix Python ONLY
+# - Modify only Python test setup
+# - Run: cd mstamp-py && <test command>
+# - Verify it passes in isolation
+# - Commit: "Fix Python tests"
+
+# Step 2: Fix Ruby ONLY
+# - Modify only Ruby test setup
+# - Run: cd mstamp-rb && <test command>
+# - Verify it passes in isolation
+# - Commit: "Fix Ruby tests"
+
+# Step 3: Verify full suite
+# - Run: ./scripts/test_all.sh
+# - All should pass since each was validated independently
+```
+
+### Why This Matters
+
+- **Clear cause and effect**: You know exactly what change fixed (or broke) what
+- **Easier debugging**: Problems are isolated to one component
+- **Better commits**: Each commit is focused and atomic
+- **Faster progress**: Less thrashing between different issues
+- **Prevents regressions**: You don't accidentally break something while fixing something else
+
+### When to Break This Rule
+
+Never. Even if it seems faster to "just fix everything," it's not. Disciplined incremental validation is always faster in the long run.
 
 ## Recovery Protocol
 

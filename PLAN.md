@@ -153,7 +153,9 @@ Implement a complete, reproducible, minimal pipeline for building, testing, publ
 
 ## Notes
 
+- **Scope Discipline:** Do ONLY what is specified in each phase/step. No freelancing, no "improvements" to working code. See CLAUDE.md for details.
 - **Testing Gates:** Never proceed past Phase 2 or Phase 3 gates until tests pass
 - **Commit Strategy:** Commit at phase boundaries and logical save points
 - **Error Handling:** Stop after 2-3 failed attempts, write problem report
+- **Ideas File:** Suggestions for future improvements go in IDEAS.md, not into the codebase
 - **Homebrew Tap:** TBD - placeholder for now, will be configured in Phase 4
