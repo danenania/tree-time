@@ -9,7 +9,7 @@ authors = ["Dane Schneider"]
 license = "MIT"
 
 [dependencies]
-mstamp-core = { path = "../mstamp-core" }
+mstamp = { path = "../mstamp-core" }
 clap = { version = "4.5.47", features = ["derive"] }
 chrono = "0.4"
 

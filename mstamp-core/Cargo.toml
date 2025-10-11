@@ -1,7 +1,16 @@
 [package]
-name = "mstamp-core"
+name = "mstamp"
 version = "0.1.0"
 edition = "2024"
+description = "Fast, parallel file modification time scanning library"
+license = "MIT"
+repository = "https://github.com/danenania/mstamp"
+homepage = "https://github.com/danenania/mstamp"
+documentation = "https://docs.rs/mstamp"
+authors = ["Dane Schneider"]
+keywords = ["filesystem", "mtime", "timestamp", "cache", "build"]
+categories = ["filesystem", "development-tools"]
+readme = "README.md"
 
 [dependencies]
 filetime = "0.2.26"

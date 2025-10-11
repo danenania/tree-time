@@ -396,18 +396,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f52b00d39961fc5b2736ea853c9cc86238e165017a493d1d5c8eac6bdc4cc273"
 
 [[package]]
-name = "mstamp-cli"
-version = "0.1.0"
-dependencies = [
- "assert_cmd",
- "chrono",
- "clap",
- "mstamp-core",
- "tempfile",
-]
-
-[[package]]
-name = "mstamp-core"
+name = "mstamp"
 version = "0.1.0"
 dependencies = [
  "filetime",
@@ -418,6 +407,17 @@ dependencies = [
  "tempfile",
  "thiserror",
  "tracing",
+]
+
+[[package]]
+name = "mstamp-cli"
+version = "0.1.0"
+dependencies = [
+ "assert_cmd",
+ "chrono",
+ "clap",
+ "mstamp",
+ "tempfile",
 ]
 
 [[package]]

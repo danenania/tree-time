@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
 use clap::Parser;
-use mstamp_core::{latest_mtime, Error, Options};
+use mstamp::{latest_mtime, Error, Options};
 use std::process::ExitCode;
 use std::time::{Duration, UNIX_EPOCH};
 

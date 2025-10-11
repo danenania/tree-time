@@ -8,14 +8,14 @@ REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 
 cd "$REPO_ROOT"
 
-echo "==> Publishing mstamp-core to crates.io (dry-run)"
+echo "==> Publishing mstamp to crates.io (dry-run)"
 echo ""
 
-echo "--- Running cargo publish --dry-run for mstamp-core"
-cargo publish --package mstamp-core --dry-run
+echo "--- Running cargo publish --dry-run for mstamp"
+cargo publish --package mstamp --dry-run
 
 echo ""
-echo "✅ Dry-run publish successful for mstamp-core"
+echo "✅ Dry-run publish successful for mstamp"
 echo ""
 echo "📦 Package details:"
-cargo package --package mstamp-core --list | head -20
+cargo package --package mstamp --list | head -20
