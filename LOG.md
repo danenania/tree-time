@@ -393,3 +393,126 @@ MSTAMP_VERSION=0.1.0 curl --proto '=https' --tlsv1.2 -LsSf https://raw.githubuse
 3. **Test Early:** Testing both `cargo check --workspace` and `bundle exec rake compile` separately revealed the issue was workspace resolution, not the code itself.
 
 4. **Document Decisions:** Recording the Ruby gem build strategy decision in PLAN.md and LOG.md provides context for future work and prevents revisiting solved problems.
+
+---
+
+### Phase 6: GitHub Actions CI/CD
+
+**Status:** ✅ COMPLETE
+
+#### Workflow Files Created
+
+**1. CI Workflow (ci.yml)** ✅
+- Created `.github/workflows/ci.yml` for continuous integration
+- **Triggers:** Pull requests and pushes to main branch
+- **Matrix strategy:** Runs on both ubuntu-latest and macos-latest
+- **Language toolchains:**
+  - Rust (with rustfmt and clippy)
+  - Node.js 20
+  - Python 3.11
+  - Ruby (from .ruby-version file)
+  - cargo-dist for binary builds
+- **Test stages:**
+  1. Run full test suite via `./scripts/test_all.sh`
+  2. Validate publish readiness via `./scripts/test_dry_run.sh`
+  3. Build binaries for local platform via `./scripts/build_binaries.sh`
+  4. Upload CLI binary as artifact
+- **Purpose:** Ensures all changes pass tests before merging
+
+**2. Staging Workflow (staging.yml)** ✅
+- Created `.github/workflows/staging.yml` for pre-release testing
+- **Trigger:** Manual workflow_dispatch with version input
+- **Jobs:**
+  1. **plan:** Runs `cargo dist plan` to validate release configuration
+  2. **build-artifacts:** Matrix build for all 4 platforms
+     - Linux: x86_64, aarch64 (on ubuntu-20.04)
+     - macOS: x86_64 (on macos-13), aarch64 (on macos-14)
+  3. **build-global:** Creates installers and Homebrew formula
+  4. **create-draft-release:** Creates DRAFT GitHub release with all artifacts
+- **Purpose:** Test full release process without publishing to registries
+- **Safety:** Creates draft releases that must be manually deleted
+- **Use case:** Validate release artifacts before pushing production tag
+
+**3. Release Workflow (release.yml)** ✅
+- Enhanced existing cargo-dist generated workflow
+- **Base workflow:** cargo-dist handles CLI binary releases (already present)
+- **Added publishing jobs:**
+  1. **publish-crates:** Publishes mstamp-core to crates.io
+     - Runs after successful GitHub release
+     - Uses `CARGO_REGISTRY_TOKEN` secret
+     - Skips if secret not configured
+  2. **publish-npm:** Publishes mstamp package to npm
+     - Builds native module with Node.js 20
+     - Uses `NPM_TOKEN` secret
+     - Skips if secret not configured
+  3. **publish-pypi:** Publishes mstamp package to PyPI
+     - Builds wheel with maturin
+     - Uses `PYPI_API_TOKEN` secret
+     - Skips if secret not configured
+  4. **publish-rubygems:** Publishes mstamp gem to RubyGems
+     - Builds gem with bundle/rake (per CLAUDE.md Ruby requirements)
+     - Uses `RUBYGEMS_API_KEY` secret
+     - Skips if secret not configured
+- **Trigger:** Tag push matching version pattern (e.g., `v0.1.0`)
+- **Announce job:** Updated to wait for all publish jobs before announcing
+
+#### Required GitHub Secrets
+
+For production releases, configure these secrets in GitHub repository settings:
+- `CARGO_REGISTRY_TOKEN` - crates.io API token
+- `NPM_TOKEN` - npm registry token
+- `PYPI_API_TOKEN` - PyPI API token
+- `RUBYGEMS_API_KEY` - RubyGems API key
+
+Publishing jobs gracefully skip if secrets are not configured, allowing partial releases.
+
+#### Key Design Decisions
+
+**Graceful Secret Handling**
+- Each publishing job checks if its secret exists before running
+- Missing secrets don't fail the release - job is skipped
+- Allows staged rollout: release CLI first, add language bindings later
+- GitHub Release and CLI binaries always publish (no secrets required)
+
+**Matrix Strategy for Platform Coverage**
+- CI workflow: ubuntu + macos for broad compatibility testing
+- Staging workflow: All 4 target platforms (2 OS × 2 arch) for complete artifact validation
+- Release workflow: cargo-dist manages platform matrix automatically
+
+**Workflow Separation**
+- **ci.yml:** Fast feedback on every PR/push (test suite + dry-run)
+- **staging.yml:** Manual full-stack validation (draft release creation)
+- **release.yml:** Production release (tag push → publish everything)
+
+**Language Binding Build Strategy**
+- Each language binding builds via its native toolchain
+- Python: maturin (PyO3 wrapper)
+- Node.js: npm + node-gyp (napi-rs wrapper)
+- Ruby: bundle + rake (magnus/rb-sys wrapper)
+- Matches local development scripts from Phase 2/3
+
+#### Testing & Verification
+
+**Local validation completed:**
+- ✅ All workflow YAML files pass syntax validation
+- ✅ Job dependencies correctly structured
+- ✅ Secret handling properly conditional
+
+**GitHub validation pending:**
+- ⏸️ CI workflow requires push to GitHub to test on real runners
+- ⏸️ Staging workflow requires GitHub Actions environment for workflow_dispatch
+- ⏸️ Release workflow will be tested with first production tag
+
+**Recommendation for first test:**
+1. Push branch with workflows to GitHub
+2. Open PR to trigger CI workflow
+3. Verify CI passes on both ubuntu and macos
+4. After merge, manually trigger staging workflow with test version
+5. Inspect draft release artifacts
+6. Delete draft release
+7. When ready for production: push tag matching version pattern
+
+#### Commits
+1. (pending) - Complete Phase 6: CI/CD workflows
+
+**Phase 6: ✅ COMPLETE**

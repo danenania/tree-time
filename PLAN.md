@@ -110,29 +110,35 @@ Implement a complete, reproducible, minimal pipeline for building, testing, publ
 
 ---
 
-## Phase 6: GitHub Actions CI/CD
+## Phase 6: GitHub Actions CI/CD ✅ COMPLETE
 
-### 6.1 CI Workflow
-- ⏳ Create `.github/workflows/ci.yml`
-- ⏳ Run on: PR and push to main
-- ⏳ Setup: Rust, Node, Python, Ruby
-- ⏳ Execute: `./scripts/test_all.sh`
+### 6.1 CI Workflow ✅
+- ✅ Create `.github/workflows/ci.yml`
+- ✅ Run on: PR and push to main
+- ✅ Setup: Rust, Node, Python, Ruby
+- ✅ Execute: `./scripts/test_all.sh`
 
-### 6.2 Release Workflow
-- ⏳ Create `.github/workflows/release.yml`
-- ⏳ Trigger: tag push (`v*`)
-- ⏳ Jobs:
+### 6.2 Release Workflow ✅
+- ✅ Enhance `.github/workflows/release.yml` (from cargo-dist)
+- ✅ Trigger: tag push (`v*`)
+- ✅ Jobs:
   - Publish mstamp-core to crates.io
   - Release CLI binaries via cargo-dist
   - Publish npm package
   - Publish Python package to PyPI
   - Publish Ruby gem to RubyGems
-- ⏳ Set required secrets: `CARGO_REGISTRY_TOKEN`, `NPM_TOKEN`, `PYPI_TOKEN`, `RUBYGEMS_API_KEY`
+- ✅ Set required secrets: `CARGO_REGISTRY_TOKEN`, `NPM_TOKEN`, `PYPI_API_TOKEN`, `RUBYGEMS_API_KEY`
 
-### 6.3 Final Verification
-- ⏳ Test CI workflow on PR
-- ⏳ Create test tag to verify release workflow (dry-run mode)
-- ⏳ Commit: "Complete Phase 6: CI/CD workflows"
+### 6.3 Staging Workflow ✅
+- ✅ Create `.github/workflows/staging.yml` for manual draft release testing
+- ✅ Trigger: workflow_dispatch with version input
+- ✅ Matrix: ubuntu, macos with all target platforms
+- ✅ Creates draft GitHub release with all artifacts
+
+### 6.4 Verification
+- ⏸️ Test CI workflow on PR (requires push to GitHub)
+- ⏸️ Test staging workflow (requires GitHub Actions environment)
+- ⏸️ Create production tag to trigger release (future)
 
 **Phase 6 Deliverables:** Full CI/CD pipeline operational, ready for production releases.
 

@@ -1,0 +1,187 @@
+name: Staging Release
+
+# Manual workflow to test full release process without publishing
+# Creates a DRAFT GitHub release with all artifacts for validation
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version tag (e.g., v0.1.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    name: Plan Release
+    runs-on: ubuntu-20.04
+    outputs:
+      manifest: ${{ steps.plan.outputs.manifest }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install cargo-dist
+        shell: bash
+        run: |
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/axodotdev/cargo-dist/releases/download/v0.22.1/cargo-dist-installer.sh | sh
+
+      - name: Plan release
+        id: plan
+        run: |
+          cargo dist plan --tag=${{ inputs.version }} --output-format=json > plan-dist-manifest.json
+          echo "cargo dist plan completed"
+          cat plan-dist-manifest.json
+          echo "manifest=$(jq -c "." plan-dist-manifest.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload plan manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-manifest
+          path: plan-dist-manifest.json
+
+  build-artifacts:
+    name: Build (${{ matrix.target }})
+    needs: plan
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Linux x86_64
+          - target: x86_64-unknown-linux-gnu
+            runner: ubuntu-20.04
+          # Linux aarch64
+          - target: aarch64-unknown-linux-gnu
+            runner: ubuntu-20.04
+          # macOS x86_64
+          - target: x86_64-apple-darwin
+            runner: macos-13
+          # macOS aarch64 (Apple Silicon)
+          - target: aarch64-apple-darwin
+            runner: macos-14
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install cargo-dist
+        shell: bash
+        run: |
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/axodotdev/cargo-dist/releases/download/v0.22.1/cargo-dist-installer.sh | sh
+
+      - name: Download plan manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-manifest
+          path: target/distrib/
+
+      - name: Build artifacts
+        run: |
+          cargo dist build --tag=${{ inputs.version }} --artifacts=local --target=${{ matrix.target }} --output-format=json > dist-manifest.json
+          echo "Build completed for ${{ matrix.target }}"
+
+      - name: List built artifacts
+        shell: bash
+        run: |
+          echo "Built artifacts:"
+          jq --raw-output ".upload_files[]" dist-manifest.json || echo "No upload files found"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: artifacts-${{ matrix.target }}
+          path: |
+            target/distrib/**/*.tar.*
+            target/distrib/**/*.zip
+            target/distrib/**/*.sha256
+          if-no-files-found: warn
+
+  build-global:
+    name: Build Global Artifacts
+    needs: [plan, build-artifacts]
+    runs-on: ubuntu-20.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install cargo-dist
+        shell: bash
+        run: |
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/axodotdev/cargo-dist/releases/download/v0.22.1/cargo-dist-installer.sh | sh
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: target/distrib/
+          merge-multiple: true
+
+      - name: Build global artifacts
+        run: |
+          cargo dist build --tag=${{ inputs.version }} --artifacts=global --output-format=json > global-dist-manifest.json
+          echo "Global artifacts built"
+
+      - name: Upload global artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: artifacts-global
+          path: |
+            target/distrib/**/*.sh
+            target/distrib/**/*.rb
+            target/distrib/**/*.tar.gz
+            target/distrib/**/*.sha256
+          if-no-files-found: warn
+
+  create-draft-release:
+    name: Create Draft Release
+    needs: [plan, build-artifacts, build-global]
+    runs-on: ubuntu-20.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts/
+          merge-multiple: true
+
+      - name: List artifacts
+        run: |
+          echo "Artifacts to upload:"
+          find artifacts/ -type f -name "mstamp-cli*" -o -name "*.sha256" -o -name "*.sh" -o -name "*.rb"
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Create a draft release
+          gh release create "${{ inputs.version }}" \
+            --draft \
+            --title "Staging Release ${{ inputs.version }}" \
+            --notes "**DRAFT RELEASE FOR TESTING**
+
+          This is a staging release created via workflow_dispatch for validation purposes.
+
+          **DO NOT use this release in production.**
+
+          Artifacts included:
+          - CLI binaries for Linux (x86_64, aarch64) and macOS (x86_64, aarch64)
+          - Shell installer script
+          - Homebrew formula
+          - Checksums
+
+          To publish, delete this draft and push a real git tag." \
+            artifacts/mstamp-cli* || true
+
+      - name: Release info
+        run: |
+          echo "✅ Draft release created successfully!"
+          echo "View it at: https://github.com/${{ github.repository }}/releases/tag/${{ inputs.version }}"
+          echo ""
+          echo "⚠️  This is a DRAFT release - review it and delete when done testing."

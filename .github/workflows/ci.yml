@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  test:
+    name: Test Suite
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Rust setup
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      # Node.js setup
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Python setup
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # Ruby setup
+      - name: Install Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version-file: '.ruby-version'
+          bundler-cache: false
+
+      # cargo-dist (for binary builds)
+      - name: Install cargo-dist
+        shell: bash
+        run: |
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/axodotdev/cargo-dist/releases/download/v0.22.1/cargo-dist-installer.sh | sh
+
+      # Run full test suite
+      - name: Run test suite
+        run: ./scripts/test_all.sh
+
+      # Dry-run publish validation
+      - name: Validate publish readiness
+        run: ./scripts/test_dry_run.sh
+
+      # Build binaries (local platform only)
+      - name: Build binaries
+        run: ./scripts/build_binaries.sh
+
+      # Upload CLI binary as artifact
+      - name: Upload CLI binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: mstamp-cli-${{ matrix.os }}
+          path: target/distrib/*/mstamp*
+          if-no-files-found: warn
