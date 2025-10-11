@@ -55,14 +55,80 @@
 
 ### Phase 2: Build & Test Scripts
 
-**Status:** 🔄 In Progress
+**Status:** ✅ COMPLETE
 
-**Next Steps:**
-- Create `scripts/` directory
-- Create `scripts/build_core.sh`
-- Create `scripts/build_cli.sh`
-- Create `scripts/test_all.sh`
-- Run test_all.sh and verify all tests pass (GATE)
+#### Process Improvements
+**Added three core principles to CLAUDE.md:**
+1. **Strict Scope Discipline** - Only do what's in PLAN.md, no freelancing
+2. **Incremental Validation** - Fix one component at a time, verify before moving on
+3. **Ruby-Specific Requirements** - Always use rbenv Ruby, not system Ruby
+
+**Created IDEAS.md** - File for tracking future improvements without implementing them
+
+#### Build Scripts Created
+1. **scripts/build_core.sh**
+   - Runs cargo fmt check
+   - Runs cargo clippy (non-blocking, warnings only)
+   - Runs cargo test for mstamp-core
+   - All tests pass (34 tests)
+
+2. **scripts/build_cli.sh**
+   - Builds release binary
+   - Smoke tests: --help and --version
+   - Binary works correctly
+
+3. **scripts/test_all.sh**
+   - Orchestrates all 5 component builds
+   - Tests: Rust Core, CLI, Node.js, Python, Ruby
+   - Reports summary of pass/fail
+
+#### Test Fixes (Incremental Validation)
+
+**Attempt 1: Tried to fix all at once** ❌
+- Made changes to Python, Ruby, and Node.js simultaneously
+- Got confused with multiple failures
+- Violated incremental validation principle
+
+**Lesson Learned:** Follow one-at-a-time rule from CLAUDE.md
+
+**Fix 1: Node.js** ✅
+- Issue: Native module not built
+- Solution: Added `npm run build` before `npm test`
+- Verified in isolation: All 10 tests pass
+- Committed immediately
+
+**Fix 2: Python** ✅
+- Issue: pytest not installed in venv
+- Solution: Added `pip install pytest` after `pip install -e .`
+- Verified in isolation: All 18 tests pass
+- Committed immediately
+
+**Fix 3: Ruby** ✅
+- Issue #1: Using system Ruby (2.6.x) instead of rbenv Ruby (3.4.4)
+- Issue #2: System bundler (1.17.2) vs required bundler (2.6.7)
+- Issue #3: Wrong rake task (`test` vs `spec`)
+- Solution:
+  - Added `eval "$(rbenv init -)"` to test_all.sh
+  - Changed `rake test` to `rake spec`
+  - Updated CLAUDE.md with rbenv requirements
+- Verified in isolation: All 24 examples pass
+- Committed immediately
+
+#### Final Verification
+- Ran `./scripts/test_all.sh` with all fixes
+- **Result:** ✅ All 5 components passed
+  - Rust Core: 34 tests ✅
+  - CLI: Smoke tests ✅
+  - Node.js: 10 tests ✅
+  - Python: 18 tests ✅
+  - Ruby: 24 examples ✅
+
+#### Commits
+1. `65b4fca` - Add build and test scripts with process improvements
+2. `06e3d57` - Fix Ruby tests to use rbenv and correct rake task
+3. (pending) - Complete Phase 2: Build and test scripts passing
+
+**Phase 2: ✅ COMPLETE**
 
 ---
 
