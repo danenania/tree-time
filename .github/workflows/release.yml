@@ -407,13 +407,58 @@ jobs:
           command: upload
           args: --non-interactive --skip-existing dist/*
 
-  # Publish mstamp Ruby gem to RubyGems
-  publish-rubygems:
+  # Build Ruby native gems for Linux (via Docker)
+  build-ruby-gems-linux:
     needs:
       - plan
       - host
     if: ${{ needs.plan.outputs.publishing == 'true' }}
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up QEMU for aarch64
+        uses: docker/setup-qemu-action@v3
+
+      - name: Install Ruby (for bundler on host)
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version-file: '.ruby-version'
+          bundler-cache: false
+
+      - name: Build Linux native gems via rake-compiler-dock
+        working-directory: mstamp-rb
+        run: |
+          # Install dependencies on host for Gemfile resolution
+          bundle install
+
+          # Build for x86_64-linux
+          docker run --rm -v "$(pwd):/work" -w /work \
+            larskanis/rake-compiler-dock:1.5.0-mri-x86_64-linux \
+            bash -c "bundle install && rake clean && rake native:x86_64-linux gem"
+
+          # Build for aarch64-linux (requires QEMU)
+          docker run --rm -v "$(pwd):/work" -w /work \
+            larskanis/rake-compiler-dock:1.5.0-mri-aarch64-linux \
+            bash -c "bundle install && rake clean && rake native:aarch64-linux gem"
+
+      - name: Upload Linux gems
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruby-gems-linux
+          path: mstamp-rb/pkg/*.gem
+
+  # Build Ruby native gems for macOS (native builds)
+  build-ruby-gems-macos:
+    needs:
+      - plan
+      - host
+    if: ${{ needs.plan.outputs.publishing == 'true' }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-13, macos-14]  # x86_64 and arm64
     steps:
       - uses: actions/checkout@v4
 
@@ -426,16 +471,51 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Build and publish to RubyGems
-        if: ${{ secrets.RUBYGEMS_API_KEY != '' }}
-        env:
-          GEM_HOST_API_KEY: ${{ secrets.RUBYGEMS_API_KEY }}
+      - name: Build native gem
         working-directory: mstamp-rb
         run: |
           bundle install
-          bundle exec rake compile
-          bundle exec rake build
-          gem push pkg/mstamp-*.gem
+          rake clean
+          rake native gem
+
+      - name: Upload macOS gem
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruby-gems-${{ matrix.os }}
+          path: mstamp-rb/pkg/*.gem
+
+  # Publish all Ruby gems to RubyGems
+  publish-rubygems:
+    needs:
+      - build-ruby-gems-linux
+      - build-ruby-gems-macos
+    if: ${{ needs.plan.outputs.publishing == 'true' && secrets.RUBYGEMS_API_KEY != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all Ruby gems
+        uses: actions/download-artifact@v4
+        with:
+          pattern: ruby-gems-*
+          path: gems/
+          merge-multiple: true
+
+      - name: List gems
+        run: |
+          echo "Gems to publish:"
+          ls -lh gems/*.gem
+
+      - name: Publish to RubyGems
+        env:
+          GEM_HOST_API_KEY: ${{ secrets.RUBYGEMS_API_KEY }}
+        run: |
+          mkdir -p ~/.gem
+          echo -e "---\n:rubygems_api_key: ${GEM_HOST_API_KEY}" > ~/.gem/credentials
+          chmod 0600 ~/.gem/credentials
+
+          for gem in gems/*.gem; do
+            echo "Publishing $gem..."
+            gem push "$gem"
+          done
 
   announce:
     needs:

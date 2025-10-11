@@ -243,9 +243,128 @@ jobs:
           python -c "import mstamp; print(f'✅ mstamp version: {mstamp.__version__}')"
           echo "✅ Python wheel smoke test passed on ${{ matrix.os }}"
 
+  # Build Ruby native gems for Linux (via Docker)
+  build-ruby-gems-linux:
+    name: Build Ruby Gems (Linux ${{ matrix.platform }})
+    needs: build-global
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [x86_64-linux, aarch64-linux]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker QEMU (for aarch64)
+        if: matrix.platform == 'aarch64-linux'
+        uses: docker/setup-qemu-action@v3
+
+      - name: Build native gem via rake-compiler-dock
+        run: |
+          cd mstamp-rb
+          mkdir -p pkg
+
+          # Determine Docker image based on platform
+          if [ "${{ matrix.platform }}" = "x86_64-linux" ]; then
+            DOCK_IMAGE="larskanis/rake-compiler-dock:1.5.0-mri-x86_64-linux"
+          else
+            DOCK_IMAGE="larskanis/rake-compiler-dock:1.5.0-mri-aarch64-linux"
+          fi
+
+          docker run --rm \
+            -v "$(pwd):/work" \
+            -w /work \
+            "$DOCK_IMAGE" \
+            bash -c "bundle install && rake clean && rake native:${{ matrix.platform }} gem"
+
+      - name: Upload gem
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruby-gem-${{ matrix.platform }}
+          path: mstamp-rb/pkg/*.gem
+
+  # Build Ruby native gems for macOS (native builds)
+  build-ruby-gems-macos:
+    name: Build Ruby Gems (macOS ${{ matrix.os }})
+    needs: build-global
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-13     # x86_64-darwin
+            platform: x86_64-darwin
+          - os: macos-14     # arm64-darwin
+            platform: arm64-darwin
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+          bundler-cache: true
+          working-directory: mstamp-rb
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build native gem
+        working-directory: mstamp-rb
+        run: |
+          bundle install
+          bundle exec rake clean
+          bundle exec rake native gem
+
+      - name: Upload gem
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruby-gem-${{ matrix.platform }}
+          path: mstamp-rb/pkg/*.gem
+
+  # Test Ruby gems on native platforms
+  test-ruby-gems:
+    name: Test Ruby Gems (${{ matrix.os }})
+    needs: [build-ruby-gems-linux, build-ruby-gems-macos]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+
+      - name: Download gems
+        uses: actions/download-artifact@v4
+        with:
+          pattern: ruby-gem-*
+          path: gems/
+          merge-multiple: true
+
+      - name: Install gem
+        run: |
+          # Find and install platform-appropriate gem
+          if [ "$(uname -s)" = "Linux" ]; then
+            GEM=$(ls gems/mstamp-*-x86_64-linux.gem | head -1)
+          else
+            GEM=$(ls gems/mstamp-*-arm64-darwin.gem gems/mstamp-*-x86_64-darwin.gem 2>/dev/null | head -1)
+          fi
+          echo "Installing: $GEM"
+          gem install "$GEM"
+
+      - name: Test require
+        run: |
+          ruby -r mstamp -e 'puts "✅ mstamp version: #{Mstamp::VERSION}"'
+          echo "✅ Ruby gem smoke test passed on ${{ matrix.os }}"
+
   create-draft-release:
     name: Create Draft Release
-    needs: [plan, build-artifacts, build-global, test-python-wheels]
+    needs: [plan, build-artifacts, build-global, test-python-wheels, test-ruby-gems]
     runs-on: ubuntu-20.04
     steps:
       - name: Checkout code
@@ -280,6 +399,8 @@ jobs:
           - CLI binaries for Linux (x86_64, aarch64) and macOS (x86_64, aarch64)
           - Shell installer script
           - Homebrew formula
+          - Python wheels (3.9-3.12) for Linux and macOS
+          - Ruby native gems for Linux (x86_64, aarch64) and macOS (x86_64, arm64)
           - Checksums
 
           To publish, delete this draft and push a real git tag." \

@@ -167,19 +167,21 @@ Implement a complete, reproducible, minimal pipeline for building, testing, publ
 - ⏸️ **GATE:** Staging workflow produces wheels for all platforms, smoke tests pass (requires GitHub Actions)
 - ✅ Commit: "Complete Phase 7.1: Python prebuilt wheels via maturin-action"
 
-### 7.2 Ruby Native Gems via rake-compiler-dock ⏳
-- ⏳ Update `Rakefile` with cross-compilation tasks
-- ⏳ Configure platforms: x86_64-linux, arm64-darwin, x86_64-darwin
-- ⏳ Replace `publish-rubygems` job in `release.yml` with matrix build
-- ⏳ Use rake-compiler-dock for cross-compilation:
-  - x86_64-linux (Docker on ubuntu-latest)
+### 7.2 Ruby Native Gems via rake-compiler-dock ✅
+- ✅ Update `Rakefile` with cross-compilation tasks
+- ✅ Configure platforms: x86_64-linux, aarch64-linux, arm64-darwin, x86_64-darwin
+- ✅ Create `scripts/rb_build_gems.sh` for Docker-based cross-compilation
+- ✅ Create `scripts/rb_build_one.sh` for local host-platform builds
+- ✅ Replace `publish-rubygems` job in `release.yml` with matrix build
+- ✅ Use rake-compiler-dock for cross-compilation:
+  - x86_64-linux, aarch64-linux (Docker + QEMU on ubuntu-latest)
   - arm64-darwin (native on macos-14)
   - x86_64-darwin (native on macos-13)
-- ⏳ Add `build-ruby-gems` job to `staging.yml`
-- ⏳ Add `test-ruby-gems` smoke test to `staging.yml`
-- ⏳ Update `scripts/publish_ruby.sh` with comment about CI usage
-- ⏳ **GATE:** Staging workflow produces native gems for all platforms, smoke tests pass
-- ⏳ Commit: "Complete Phase 7.2: Ruby native gems via rake-compiler-dock"
+- ✅ Add `build-ruby-gems-linux` and `build-ruby-gems-macos` jobs to `staging.yml`
+- ✅ Add `test-ruby-gems` smoke test to `staging.yml`
+- ✅ Update `scripts/publish_ruby.sh` with comment about CI usage
+- ⏸️ **GATE:** Staging workflow produces native gems for all platforms, smoke tests pass (requires GitHub Actions)
+- ✅ Commit: "Complete Phase 7.2: Ruby native gems via rake-compiler-dock"
 
 ### 7.3 Node.js Prebuilt Binaries via napi-rs ⏳
 - ⏳ Update `package.json` with napi-rs prebuild configuration

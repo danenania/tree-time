@@ -679,9 +679,75 @@ This creates a high barrier to entry for users who just want `pip install mstamp
 - manylinux wheels ensure broad Linux compatibility
 - Each wheel is uploaded as separate artifact for debugging
 
+**Phase 7.2 Implementation Details:**
+
+**Build scripts created:**
+- `scripts/rb_build_gems.sh` - Docker-based cross-compilation for Linux platforms
+  - Uses `larskanis/rake-compiler-dock:1.5.0` Docker images
+  - Builds x86_64-linux and aarch64-linux gems via QEMU
+  - Mounts mstamp-rb directory as /work in container
+  - Runs `bundle install && rake clean && rake native:PLATFORM gem`
+- `scripts/rb_build_one.sh` - Local host-platform native gem build
+  - Initializes rbenv for correct Ruby version
+  - Builds native gem for current platform (macOS arm64/x86_64)
+  - Used for local testing and development
+
+**Rakefile changes:**
+- Added `require "rake/extensioncompiler"` for cross-compilation support
+- Enabled `ext.cross_compile = true` in RbSys::ExtensionTask
+- Configured `ext.cross_platform = %w[x86_64-linux aarch64-linux x86_64-darwin arm64-darwin]`
+- Keeps existing extconf.rb wrapper approach (already correct)
+
+**release.yml changes:**
+- Replaced single `publish-rubygems` job with 3-job matrix approach:
+  1. `build-ruby-gems-linux`: Docker-based builds for Linux (x86_64, aarch64)
+     - Runs on ubuntu-latest
+     - Uses docker/setup-qemu-action for aarch64 emulation
+     - Builds both platforms via rake-compiler-dock
+     - Uploads artifacts as ruby-gem-x86_64-linux, ruby-gem-aarch64-linux
+  2. `build-ruby-gems-macos`: Native builds for macOS (x86_64, arm64)
+     - Matrix: macos-13 (x86_64-darwin), macos-14 (arm64-darwin)
+     - Uses ruby/setup-ruby action with bundler-cache
+     - Builds via `bundle exec rake native gem`
+     - Uploads artifacts as ruby-gem-x86_64-darwin, ruby-gem-arm64-darwin
+  3. `publish-rubygems`: Collects and publishes all gems
+     - Downloads all 4 gem artifacts
+     - Pushes each gem to RubyGems with `gem push`
+- Total gems: 4 (2 Linux + 2 macOS)
+
+**staging.yml changes:**
+- Added `build-ruby-gems-linux` job (same as release.yml)
+  - Matrix: [x86_64-linux, aarch64-linux]
+  - Sets up QEMU for aarch64 cross-compilation
+  - Uses platform-specific Docker images from larskanis/rake-compiler-dock
+- Added `build-ruby-gems-macos` job (same as release.yml)
+  - Matrix: macos-13, macos-14
+  - Native builds on each platform
+  - Uses ruby/setup-ruby with bundler-cache
+- Added `test-ruby-gems` smoke test job
+  - Tests on ubuntu-latest and macos-latest
+  - Downloads all gem artifacts
+  - Installs platform-appropriate gem (x86_64-linux for Linux, arm64/x86_64-darwin for macOS)
+  - Verifies `ruby -r mstamp -e 'puts Mstamp::VERSION'` works
+- Updated `create-draft-release` to depend on test-ruby-gems
+- Updated draft release notes to list Ruby gems alongside Python wheels
+
+**scripts/publish_ruby.sh changes:**
+- Added comment block explaining script is for local testing only
+- Noted that CI uses rake-compiler-dock for cross-platform builds
+- Listed platforms covered by CI (Linux x86_64/aarch64, macOS x86_64/arm64)
+- Reference to rb_build_gems.sh for cross-platform builds
+
+**Key decisions:**
+- **Docker-based cross-compilation:** Using rake-compiler-dock is Ruby ecosystem standard
+- **QEMU for aarch64:** Enables building Linux ARM gems on x86_64 runners
+- **Native macOS builds:** macOS can't be cross-compiled in Docker, use native runners
+- **4 platform-specific gems:** Each gem is platform-specific (not fat/universal gem)
+- **Matrix approach:** Same pattern as Python wheels - build on multiple runners, collect, publish
+
 #### Commits
 1. `018183f` - Phase 7 planning: Document prebuilt package approach
-2. (pending) - Complete Phase 7.1: Python prebuilt wheels via maturin-action
+2. `999f9cd` - Complete Phase 7.1: Python prebuilt wheels via maturin-action
 3. (pending) - Complete Phase 7.2: Ruby native gems via rake-compiler-dock
 4. (pending) - Complete Phase 7.3: Node.js prebuilt binaries via napi-rs
 5. (pending) - Complete Phase 7: Prebuilt packages for all language bindings

@@ -3,6 +3,7 @@
 require "bundler/gem_tasks"
 require "rspec/core/rake_task"
 require "rb_sys/extensiontask"
+require "rake/extensioncompiler"
 
 RSpec::Core::RakeTask.new(:spec)
 
@@ -10,6 +11,16 @@ RbSys::ExtensionTask.new("mstamp") do |ext|
   ext.ext_dir       = "ext/mstamp"
   ext.lib_dir       = "lib/mstamp"
   ext.config_script = "extconf.rb"  # force the root wrapper
+
+  # Enable cross-compilation for rake-compiler-dock
+  # These platforms will be built via Docker in CI
+  ext.cross_compile = true
+  ext.cross_platform = %w[
+    x86_64-linux
+    aarch64-linux
+    x86_64-darwin
+    arm64-darwin
+  ]
 end
 
 task default: [:compile, :spec]
