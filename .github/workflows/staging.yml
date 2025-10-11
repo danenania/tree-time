@@ -475,9 +475,130 @@ jobs:
           node -e "const mstamp = require('.'); console.log('✅ mstamp loaded successfully');"
           echo "✅ Node.js package smoke test passed on ${{ matrix.os }}"
 
+  # Unified smoke test: Install and test ALL language bindings together
+  install-smoke-tests:
+    name: Unified Smoke Test (${{ matrix.os }})
+    needs: [build-python-wheels, build-python-wheels-linux-aarch64, build-ruby-gems-linux, build-ruby-gems-macos, build-node-prebuilds, build-node-prebuilds-linux-aarch64]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python-version: ['3.11']
+    steps:
+      - uses: actions/checkout@v4
+
+      # Set up all language runtimes
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Download all prebuilt packages
+      - name: Download Python wheels
+        uses: actions/download-artifact@v4
+        with:
+          pattern: wheels-*
+          path: wheels/
+          merge-multiple: true
+
+      - name: Download Ruby gems
+        uses: actions/download-artifact@v4
+        with:
+          pattern: ruby-gem-*
+          path: gems/
+          merge-multiple: true
+
+      - name: Download Node.js prebuilds
+        uses: actions/download-artifact@v4
+        with:
+          pattern: node-prebuild-*
+          path: node-prebuilds/
+          merge-multiple: true
+
+      # Install all packages
+      - name: Install Python wheel
+        shell: bash
+        run: |
+          if [ "$(uname -s)" = "Linux" ]; then
+            WHEEL=$(ls wheels/mstamp-*-manylinux*.whl | grep -E "x86_64|aarch64" | head -1)
+          else
+            WHEEL=$(ls wheels/mstamp-*-macosx*.whl | head -1)
+          fi
+          echo "Installing Python wheel: $WHEEL"
+          pip install "$WHEEL"
+
+      - name: Install Ruby gem
+        shell: bash
+        run: |
+          if [ "$(uname -s)" = "Linux" ]; then
+            GEM=$(ls gems/mstamp-*-x86_64-linux.gem | head -1)
+          else
+            GEM=$(ls gems/mstamp-*-arm64-darwin.gem gems/mstamp-*-x86_64-darwin.gem 2>/dev/null | head -1)
+          fi
+          echo "Installing Ruby gem: $GEM"
+          gem install "$GEM"
+
+      - name: Install Node.js package
+        shell: bash
+        run: |
+          cd mstamp-node
+          cp ../node-prebuilds/*.node . || true
+          npm install --ignore-scripts
+
+      # Test all three languages
+      - name: Test Python import
+        run: |
+          python -c "import mstamp; print(f'Python: mstamp version {mstamp.__version__}')"
+
+      - name: Test Ruby require
+        run: |
+          ruby -r mstamp -e 'puts "Ruby: mstamp version #{Mstamp::VERSION}"'
+
+      - name: Test Node.js require
+        working-directory: mstamp-node
+        run: |
+          node -e "const mstamp = require('.'); console.log('Node.js: mstamp loaded successfully');"
+
+      # Create summary
+      - name: Create test summary
+        shell: bash
+        run: |
+          mkdir -p test-summary
+          cat > test-summary/smoke-test-${{ matrix.os }}.txt <<EOF
+          ✅ Unified Smoke Test Results - ${{ matrix.os }}
+
+          Platform: ${{ matrix.os }}
+          Date: $(date -u +"%Y-%m-%d %H:%M:%S UTC")
+
+          ✅ Python: mstamp installed and imports successfully
+          ✅ Ruby: mstamp installed and requires successfully
+          ✅ Node.js: mstamp installed and requires successfully
+
+          All three language bindings work together without build tools!
+          EOF
+
+          cat test-summary/smoke-test-${{ matrix.os }}.txt
+
+      - name: Upload test summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-summary-${{ matrix.os }}
+          path: test-summary/*.txt
+
   create-draft-release:
     name: Create Draft Release
-    needs: [plan, build-artifacts, build-global, test-python-wheels, test-ruby-gems, test-node-packages]
+    needs: [plan, build-artifacts, build-global, test-python-wheels, test-ruby-gems, test-node-packages, install-smoke-tests]
     runs-on: ubuntu-20.04
     steps:
       - name: Checkout code
