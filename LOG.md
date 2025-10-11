@@ -287,9 +287,81 @@ announcing v0.1.0
   - Local testing focuses on verifying the script logic works
 
 #### Commits
-1. (pending) - Complete Phase 4: CLI distribution via cargo-dist
+1. `beb92d9` - Complete Phase 4: CLI distribution via cargo-dist
 
 **Phase 4: ✅ COMPLETE**
+
+---
+
+### Phase 5: Curl-Based Installer
+
+**Status:** ✅ COMPLETE
+
+#### Installer Script Creation
+
+**Created scripts/install.sh** ✅
+- Adapted from plandex installer script
+- Streamlined for mstamp (removed alias creation, v1/v2 migration logic)
+- Added comprehensive error handling
+
+**Platform Detection** ✅
+- Detects OS: Linux, macOS, FreeBSD, Windows (WSL-only)
+- Detects architecture: x86_64, aarch64/arm64
+- Maps to cargo-dist target triples (e.g., aarch64-apple-darwin)
+- Exits with helpful error for unsupported platforms/architectures
+
+**Installation Logic** ✅
+- Downloads from GitHub releases: `${RELEASES_URL}/v${VERSION}/mstamp-cli-${ARCH}-${PLATFORM}.tar.xz`
+- Auto-detects latest version via GitHub API if MSTAMP_VERSION not set
+- Handles permissions:
+  - Attempts direct install to /usr/local/bin
+  - Falls back to sudo if needed
+  - Special handling for Docker environments
+  - Validates /usr/local/bin exists
+- Cleanup: trap ensures temp directory is removed on exit/interrupt
+
+**Error Handling** ✅
+- Windows: Clear WSL-only message with setup instructions
+- Unsupported arch: Exits with architecture name and supported list
+- Download failure: Shows URL attempted, suggests checking release/platform
+- Permission issues: Attempts sudo with clear messages
+- Missing sudo: Provides manual installation instructions
+
+#### Testing & Verification
+
+**Platform detection test** ✅
+- Correctly detects: aarch64-apple-darwin on macOS ARM
+- Generates correct artifact name: mstamp-cli-aarch64-apple-darwin.tar.xz
+
+**URL format verification** ✅
+- Generated URL matches cargo-dist release structure
+- Confirmed artifact names match `cargo dist plan` output:
+  - mstamp-cli-aarch64-apple-darwin.tar.xz
+  - mstamp-cli-aarch64-unknown-linux-gnu.tar.xz
+  - mstamp-cli-x86_64-apple-darwin.tar.xz
+  - mstamp-cli-x86_64-unknown-linux-gnu.tar.xz
+
+**Alternative installer** ℹ️
+- cargo-dist also generates `mstamp-cli-installer.sh` in releases
+- Provides alternative installation method
+- Added note in scripts/install.sh header
+
+#### Usage
+
+**Direct install (latest version):**
+```bash
+curl --proto '=https' --tlsv1.2 -LsSf https://raw.githubusercontent.com/danenania/mstamp/main/scripts/install.sh | sh
+```
+
+**Install specific version:**
+```bash
+MSTAMP_VERSION=0.1.0 curl --proto '=https' --tlsv1.2 -LsSf https://raw.githubusercontent.com/danenania/mstamp/main/scripts/install.sh | sh
+```
+
+#### Commits
+1. (pending) - Complete Phase 5: Curl-based installer script
+
+**Phase 5: ✅ COMPLETE**
 
 ---
 

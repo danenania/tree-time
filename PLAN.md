@@ -92,19 +92,19 @@ Implement a complete, reproducible, minimal pipeline for building, testing, publ
 
 ---
 
-## Phase 5: Curl-Based Installer
+## Phase 5: Curl-Based Installer ✅ COMPLETE
 
-### 5.1 Installer Script
-- ⏳ Create `scripts/install.sh` adapted from plandex installer
-- ⏳ Auto-detect OS/arch (Linux, macOS, FreeBSD)
-- ⏳ Handle Docker, WSL, and sudo cases
-- ⏳ Download from GitHub releases
-- ⏳ Install to `/usr/local/bin/mstamp`
+### 5.1 Installer Script ✅
+- ✅ Create `scripts/install.sh` adapted from plandex installer
+- ✅ Auto-detect OS/arch (Linux, macOS, FreeBSD)
+- ✅ Handle Docker, WSL, and sudo cases
+- ✅ Download from GitHub releases
+- ✅ Install to `/usr/local/bin/mstamp`
 
-### 5.2 Testing
-- ⏳ Test installer logic locally (without actual download)
-- ⏳ Verify error handling for unsupported platforms
-- ⏳ Commit: "Complete Phase 5: Curl-based installer script"
+### 5.2 Testing ✅
+- ✅ Test installer logic locally (without actual download)
+- ✅ Verify error handling for unsupported platforms
+- ✅ Commit: "Complete Phase 5: Curl-based installer script"
 
 **Phase 5 Deliverables:** Installer script ready for public use.
 
@@ -148,6 +148,100 @@ Implement a complete, reproducible, minimal pipeline for building, testing, publ
 - Root `Cargo.toml` excludes `mstamp-rb`
 - `mstamp-rb/Cargo.toml` has empty `[workspace]` declaration
 - CI/CD has separate job for Ruby gem build/publish
+
+---
+
+## CI/CD Testing Strategy
+
+### Tool Installation Philosophy
+
+**Workflows install tools, scripts verify them:**
+- Tools (cargo-dist, Node/npm, Python/maturin/twine, Ruby/bundler) are installed in GitHub Actions workflows using official setup actions
+- Scripts remain "pure" - they check for required tools and fail fast with helpful messages if missing
+- Local devs use their own environments or follow setup docs
+
+**Why this split works:**
+- **Reproducibility:** Workflows define exact toolchains; scripts stay deterministic
+- **Safety:** No surprise installations on developer machines
+- **Portability:** Devs use their own setup; CI remains standardized
+- **Debuggability:** Version control is centralized in workflows
+
+### Local CI Testing with `act`
+
+**Use act for fast local feedback (70-85% parity):**
+
+```bash
+# Run CI locally on Linux
+act pull_request -P ubuntu-22.04=catthehacker/ubuntu:act-22.04
+
+# Run workflow_dispatch jobs
+act workflow_dispatch -j ci
+```
+
+**What works well:**
+- Linux jobs, matrix builds
+- Official setup actions (setup-node/python/ruby/rust)
+- Build/test/dry-run publish scripts
+- cargo-dist planning and Linux builds
+
+**What doesn't:**
+- macOS/Windows runners (act only runs Linux)
+- Real artifact uploads and release creation
+- Some GitHub-specific auth/features
+
+**Recommendation:** Use act for fast PR validation, then use staging release on real GH runners for final end-to-end validation.
+
+### Smoke Tests (Release Mimic)
+
+**In CI workflow, run dry-run publishes:**
+- `cargo publish --dry-run` - validates crate metadata
+- `cargo dist plan` - validates release plan
+- `cargo dist build --artifacts=local` - native platform only
+- (Future) `npm pack`, `twine check`, `gem build` - for language bindings
+
+**These catch packaging issues without uploading anything.**
+
+### Staging (Draft) Release Path
+
+**workflow_dispatch job for end-to-end validation:**
+- Runs on real GH runners (Linux + macOS matrix)
+- Builds all platform artifacts via cargo-dist
+- Creates **Draft GitHub Release** with artifacts
+- No registry publishes (crates.io, npm, PyPI, RubyGems)
+
+**This validates:**
+- Multi-OS builds work correctly
+- Release artifacts are generated properly
+- GitHub Release creation works
+- No surprises when doing real release
+
+**To trigger:** Manually run the staging workflow from GitHub Actions UI
+
+### Phase 6 Implementation Plan
+
+When implementing Phase 6 CI/CD workflows:
+
+1. **`.github/workflows/ci.yml`:**
+   - Install: Rust (via dtolnay/rust-toolchain), cargo-dist (via installer)
+   - Run: `./scripts/build_core.sh`, `./scripts/build_cli.sh`, `./scripts/build_binaries.sh`
+   - Run: `./scripts/publish_crates.sh --dry-run`
+   - Upload: CLI binary artifact
+
+2. **`.github/workflows/staging.yml`:**
+   - Trigger: `workflow_dispatch`
+   - Matrix: ubuntu-latest, macos-latest
+   - Steps: cargo-dist plan + build, create draft release
+   - No registry publishes
+
+3. **`.github/workflows/release.yml`:** (already exists from cargo-dist)
+   - Keep cargo-dist release flow as-is
+   - Add future jobs for npm/PyPI/RubyGems publishes
+
+4. **Secrets required** (Phase 6):
+   - `CARGO_REGISTRY_TOKEN` - crates.io
+   - `NPM_TOKEN` - npm registry
+   - `PYPI_API_TOKEN` - PyPI
+   - `RUBYGEMS_API_KEY` - RubyGems
 
 ---
 
