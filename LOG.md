@@ -634,12 +634,53 @@ This creates a high barrier to entry for users who just want `pip install mstamp
 
 #### Current Progress
 
-- ✅ Phase 0 started: PLAN.md updated, LOG.md started
-- ⏳ Phase 0 in progress: CLAUDE.md updates pending
-- ⏳ Phase 1-4: Not started
+- ✅ Phase 0 complete: PLAN.md, LOG.md, CLAUDE.md updated
+- ✅ Phase 7.1 complete: Python wheels via maturin-action
+- ⏳ Phase 7.2: Ruby native gems (pending)
+- ⏳ Phase 7.3: Node.js prebuilt binaries (pending)
+- ⏳ Phase 7.4: Unified validation (pending)
+
+**Phase 7.1 Implementation Details:**
+
+**release.yml changes:**
+- Replaced single ubuntu-latest publish-pypi job with matrix-based approach
+- Added `build-python-wheels` job: 3 OS × 4 Python versions = 12 wheels
+  - ubuntu-latest (manylinux x86_64)
+  - macos-13 (macOS x86_64)
+  - macos-14 (macOS aarch64/Apple Silicon)
+- Added `build-python-wheels-linux-aarch64` job: 4 wheels (cross-compile)
+  - Linux aarch64 via PyO3/maturin-action cross-compilation
+- Updated `publish-pypi` job: Downloads all 16 wheels, publishes to PyPI
+- Total wheels: 16 (12 native + 4 cross-compiled)
+
+**staging.yml changes:**
+- Added same build-python-wheels jobs (3 OS × 4 Python = 12 wheels)
+- Added build-python-wheels-linux-aarch64 (4 wheels)
+- Added `test-python-wheels` smoke test job
+  - Tests on ubuntu-latest and macos-latest
+  - Downloads all wheels, installs platform-appropriate wheel
+  - Verifies `import mstamp` works
+  - Uses Python 3.11 for testing (representative version)
+- Updated `create-draft-release` to depend on test-python-wheels
+
+**pyproject.toml changes:**
+- Added authors field: `[{name = "Dane Schneider", email = "dane@danenania.com"}]`
+- Updated requires-python: `>=3.8` → `>=3.9` (maturin-action standard)
+- Removed Python 3.8 from classifiers
+
+**scripts/publish_pypi.sh changes:**
+- Added comment block explaining script is for local testing only
+- Noted that CI uses maturin-action for cross-platform builds
+- Listed platforms and Python versions covered by CI
+
+**Key decision: Platform matrix**
+- Native builds: macOS x86_64/aarch64, Linux x86_64 on native runners
+- Cross-compile: Linux aarch64 from ubuntu-latest (maturin-action handles this)
+- manylinux wheels ensure broad Linux compatibility
+- Each wheel is uploaded as separate artifact for debugging
 
 #### Commits
-1. (pending) - Phase 7 planning: Document prebuilt package approach
+1. `018183f` - Phase 7 planning: Document prebuilt package approach
 2. (pending) - Complete Phase 7.1: Python prebuilt wheels via maturin-action
 3. (pending) - Complete Phase 7.2: Ruby native gems via rake-compiler-dock
 4. (pending) - Complete Phase 7.3: Node.js prebuilt binaries via napi-rs

@@ -1,5 +1,12 @@
 #!/usr/bin/env bash
 # Build and validate Python package for PyPI
+#
+# NOTE: This script is for LOCAL TESTING ONLY (dry-run validation).
+# CI/CD uses PyO3/maturin-action to build cross-platform wheels for:
+#   - macOS: x86_64, aarch64
+#   - Linux: x86_64, aarch64 (manylinux)
+#   - Python versions: 3.9, 3.10, 3.11, 3.12
+# See .github/workflows/release.yml (build-python-wheels jobs)
 
 set -euo pipefail
 

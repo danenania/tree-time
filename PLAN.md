@@ -153,19 +153,19 @@ Implement a complete, reproducible, minimal pipeline for building, testing, publ
 - Ruby: Works on macOS (arm64/x86_64), Linux (x86_64) without dev tools
 - Node.js: Works on macOS (arm64/x86_64), Linux (arm64/x86_64), Windows (x86_64) without Rust
 
-### 7.1 Python Wheels via maturin-action ⏳
-- ⏳ Replace `publish-pypi` job in `release.yml` with maturin-action matrix
-- ⏳ Build wheels for:
+### 7.1 Python Wheels via maturin-action ✅
+- ✅ Replace `publish-pypi` job in `release.yml` with maturin-action matrix
+- ✅ Build wheels for:
   - macOS: x86_64 (macos-13), aarch64 (macos-14)
   - Linux: x86_64, aarch64 (manylinux_2_17)
   - Optional: musllinux for Alpine
-- ⏳ Python versions: 3.9, 3.10, 3.11, 3.12
-- ⏳ Update `pyproject.toml` (add authors, update requires-python)
-- ⏳ Add `build-python-wheels` job to `staging.yml`
-- ⏳ Add `test-python-wheels` smoke test to `staging.yml`
-- ⏳ Update `scripts/publish_pypi.sh` with comment about CI usage
-- ⏳ **GATE:** Staging workflow produces wheels for all platforms, smoke tests pass
-- ⏳ Commit: "Complete Phase 7.1: Python prebuilt wheels via maturin-action"
+- ✅ Python versions: 3.9, 3.10, 3.11, 3.12
+- ✅ Update `pyproject.toml` (add authors, update requires-python)
+- ✅ Add `build-python-wheels` job to `staging.yml`
+- ✅ Add `test-python-wheels` smoke test to `staging.yml`
+- ✅ Update `scripts/publish_pypi.sh` with comment about CI usage
+- ⏸️ **GATE:** Staging workflow produces wheels for all platforms, smoke tests pass (requires GitHub Actions)
+- ✅ Commit: "Complete Phase 7.1: Python prebuilt wheels via maturin-action"
 
 ### 7.2 Ruby Native Gems via rake-compiler-dock ⏳
 - ⏳ Update `Rakefile` with cross-compilation tasks
