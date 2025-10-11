@@ -76,13 +76,13 @@ Mstamp.latest_mtime(["src"])
 
 ## Packages
 
-| Package | Description | Documentation |
-|---------|-------------|---------------|
-| **[mstamp-cli](mstamp-cli)** | Command-line interface for shell scripts and CI | [README](mstamp-cli/README.md) |
-| **[mstamp](mstamp-core)** | Rust library for build systems and tools | [README](mstamp-core/README.md) · [docs.rs](https://docs.rs/mstamp) |
-| **[mstamp](mstamp-node)** | Node.js bindings (napi-rs) | [README](mstamp-node/README.md) |
-| **[mstamp](mstamp-py)** | Python bindings (PyO3) | [README](mstamp-py/README.md) |
-| **[mstamp](mstamp-rb)** | Ruby bindings (Magnus) | [README](mstamp-rb/README.md) |
+| Platform | Description | Documentation |
+|----------|-------------|---------------|
+| **CLI** | Command-line interface (`mstamp-cli`) | [README](mstamp-cli/README.md) |
+| **Rust** | Core library (`mstamp` crate) | [README](mstamp-core/README.md) · [docs.rs](https://docs.rs/mstamp) |
+| **Node.js** | JavaScript/TypeScript bindings (`mstamp` on npm) | [README](mstamp-node/README.md) |
+| **Python** | Python bindings (`mstamp` on PyPI) | [README](mstamp-py/README.md) |
+| **Ruby** | Ruby gem (`mstamp` on RubyGems) | [README](mstamp-rb/README.md) |
 
 ## Example Use Cases
 
