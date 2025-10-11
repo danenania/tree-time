@@ -15,23 +15,19 @@ Get the latest modification time across directories, files, or glob patterns wit
 
 ## Installation
 
-Add this line to your application's Gemfile:
+```bash
+gem install mstamp
+```
+
+Or add to your Gemfile:
 
 ```ruby
 gem 'mstamp'
 ```
 
-And then execute:
-
-```bash
-bundle install
-```
-
-Or install it yourself as:
-
-```bash
-gem install mstamp
-```
+**Native gems included** — No Rust toolchain or build tools required. Platform-specific gems are provided for:
+- macOS (x86_64, arm64)
+- Linux (x86_64, aarch64)
 
 ## Quick Start
 
@@ -253,7 +249,9 @@ puts "RFC3339: #{rfc}"
 
 ## Building from Source
 
-Requires Rust toolchain (1.70+) and Ruby 3.0+.
+**Optional** — Only needed if you want to modify the native extension or use an unsupported platform.
+
+Requires Rust toolchain (1.70+) and Ruby 3.1+.
 
 ```bash
 # Install dependencies
@@ -281,7 +279,7 @@ To install this gem onto your local machine, run `bundle exec rake install`.
 
 ## Contributing
 
-Bug reports and pull requests are welcome on GitHub at https://github.com/yourusername/mstamp.
+Bug reports and pull requests welcome at [github.com/danenania/mstamp](https://github.com/danenania/mstamp).
 
 ## License
 
@@ -289,7 +287,7 @@ The gem is available as open source under the terms of the [MIT License](https:/
 
 ## See Also
 
-- [mstamp-cli](../mstamp-cli) - Command-line interface
-- [mstamp](../mstamp-node) - Node.js bindings
-- [mstamp](../mstamp-py) - Python bindings
+- [mstamp-cli](../mstamp-cli/README.md) - Command-line interface
+- [mstamp (Node.js)](../mstamp-node/README.md) - Node.js bindings
+- [mstamp (Python)](../mstamp-py/README.md) - Python bindings
 - [mstamp-core](../mstamp-core) - Core Rust library

@@ -19,6 +19,10 @@ Get the latest modification time across directories, files, or glob patterns wit
 pip install mstamp
 ```
 
+**Prebuilt wheels included** — No Rust toolchain required. Binary wheels are provided for:
+- macOS (x86_64, arm64) - Python 3.9–3.12
+- Linux (x86_64, aarch64) - Python 3.9–3.12 (manylinux_2_17)
+
 ## Quick Start
 
 ```python
@@ -239,7 +243,9 @@ print(f"RFC3339: {rfc}")
 
 ## Building from Source
 
-Requires Rust toolchain and Python 3.8+.
+**Optional** — Only needed if you want to modify the extension or use an unsupported platform.
+
+Requires Rust toolchain (1.70+) and Python 3.9+.
 
 ```bash
 # Install maturin
@@ -292,6 +298,7 @@ MIT
 
 ## See Also
 
-- [mstamp-cli](../mstamp-cli) - Command-line interface
-- [mstamp](../mstamp-node) - Node.js bindings
+- [mstamp-cli](../mstamp-cli/README.md) - Command-line interface
+- [mstamp (Node.js)](../mstamp-node/README.md) - Node.js bindings
+- [mstamp (Ruby)](../mstamp-rb/README.md) - Ruby bindings
 - [mstamp-core](../mstamp-core) - Core Rust library

@@ -19,6 +19,11 @@ Get the latest modification time across directories, files, or glob patterns wit
 npm install mstamp
 ```
 
+**Prebuilt binaries included** — No Rust toolchain required. Native modules are provided for:
+- macOS (x86_64, arm64)
+- Linux (x86_64, aarch64)
+- Windows (x86_64)
+
 ## Quick Start
 
 ```javascript
@@ -193,7 +198,9 @@ async function getCachedData() {
 
 ## Building from Source
 
-Requires Rust toolchain and Node.js 16+.
+**Optional** — Only needed if you want to modify the native module or use an unsupported platform.
+
+Requires Rust toolchain (1.70+) and Node.js 16+.
 
 ```bash
 # Install dependencies
@@ -216,5 +223,7 @@ MIT
 
 ## See Also
 
-- [mstamp-cli](../mstamp-cli) - Command-line interface
+- [mstamp-cli](../mstamp-cli/README.md) - Command-line interface
+- [mstamp (Python)](../mstamp-py/README.md) - Python bindings
+- [mstamp (Ruby)](../mstamp-rb/README.md) - Ruby bindings
 - [mstamp-core](../mstamp-core) - Core Rust library
