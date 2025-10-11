@@ -29,7 +29,7 @@ keywords = [
 ]
 
 [project.urls]
-Repository = "https://github.com/yourusername/mstamp"
+Repository = "https://github.com/danenania/mstamp"
 
 [tool.maturin]
 features = ["pyo3/extension-module"]

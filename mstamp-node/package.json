@@ -22,7 +22,7 @@
     "cache-invalidation",
     "napi-rs"
   ],
-  "author": "",
+  "author": "Dane Schneider",
   "license": "MIT",
   "files": [
     "index.js",
@@ -46,6 +46,6 @@
   },
   "repository": {
     "type": "git",
-    "url": ""
+    "url": "https://github.com/danenania/mstamp"
   }
 }

@@ -5,12 +5,12 @@ require_relative "lib/mstamp/version"
 Gem::Specification.new do |spec|
   spec.name        = "mstamp"
   spec.version     = Mstamp::VERSION
-  spec.authors     = ["Your Name"]
-  spec.email       = ["your.email@example.com"]
+  spec.authors     = ["Dane Schneider"]
+  spec.email       = ["dane@danenania.com"]
 
   spec.summary     = "Fast, cross-language file mtime aggregation library"
   spec.description = "Get the latest modification time across directories, files, or glob patterns with nanosecond precision. Built with Rust for maximum performance."
-  spec.homepage    = "https://github.com/yourusername/mstamp"
+  spec.homepage    = "https://github.com/danenania/mstamp"
   spec.license     = "MIT"
   spec.required_ruby_version = ">= 3.0.0"
 
