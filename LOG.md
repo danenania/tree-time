@@ -745,10 +745,59 @@ This creates a high barrier to entry for users who just want `pip install mstamp
 - **4 platform-specific gems:** Each gem is platform-specific (not fat/universal gem)
 - **Matrix approach:** Same pattern as Python wheels - build on multiple runners, collect, publish
 
+**Phase 7.3 Implementation Details:**
+
+**package.json changes:**
+- Added `aarch64-unknown-linux-gnu` to napi.triples.additional
+- Total platforms: 6 (macOS x86_64/arm64, Linux x86_64/aarch64, Windows x86_64, Linux musl x86_64)
+
+**release.yml changes:**
+- Replaced single `publish-npm` job with 3-job matrix approach:
+  1. `build-node-prebuilds`: Matrix builds for 4 platforms (macOS 13/14, Linux x86_64, Windows)
+     - Uses native runners for each platform
+     - Runs `npm install && npm run build`
+     - Uploads .node binaries as artifacts
+  2. `build-node-prebuilds-linux-aarch64`: Cross-compile for Linux ARM64
+     - Runs on ubuntu-latest
+     - Installs aarch64 Rust target and gcc-aarch64-linux-gnu
+     - Sets CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER
+     - Runs `npm run build -- --target aarch64-unknown-linux-gnu`
+  3. `publish-npm`: Collects all 5 .node binaries and publishes
+     - Downloads all prebuilt binaries
+     - Runs `npm install --ignore-scripts` (don't rebuild)
+     - Publishes to npm with all binaries packaged
+- Total binaries: 5 (.node files for each platform)
+
+**staging.yml changes:**
+- Added `build-node-prebuilds` job (same matrix as release.yml)
+  - Builds on macos-13, macos-14, ubuntu-latest, windows-latest
+  - Uses @napi-rs/cli to build native modules
+- Added `build-node-prebuilds-linux-aarch64` job (same as release.yml)
+  - Cross-compiles Linux ARM64 binary on ubuntu-latest
+- Added `test-node-packages` smoke test job
+  - Tests on ubuntu-latest, macos-latest, and windows-latest
+  - Downloads all prebuilt binaries
+  - Installs package with `npm install --ignore-scripts`
+  - Verifies `require('.')` works on each platform
+- Updated `create-draft-release` to depend on test-node-packages
+- Updated draft release notes to list Node.js prebuilds
+
+**scripts/publish_npm.sh changes:**
+- Added comment block explaining script is for local testing only
+- Noted that CI uses matrix builds for cross-platform prebuilt binaries
+- Listed all 5 platforms covered by CI
+
+**Key decisions:**
+- **Cross-compilation for Linux ARM64:** Uses standard gcc-aarch64-linux-gnu toolchain
+- **Native builds for all other platforms:** Windows, macOS, Linux x86_64 build on native runners
+- **All binaries in one package:** npm tarball includes all .node files, napi-rs loads correct one at runtime
+- **Widest platform support:** Including Windows (which Python and Ruby don't support from this project)
+- **Matrix approach:** Same pattern as Python wheels and Ruby gems
+
 #### Commits
 1. `018183f` - Phase 7 planning: Document prebuilt package approach
 2. `999f9cd` - Complete Phase 7.1: Python prebuilt wheels via maturin-action
-3. (pending) - Complete Phase 7.2: Ruby native gems via rake-compiler-dock
+3. `d0699c3` - Complete Phase 7.2: Ruby native gems via rake-compiler-dock
 4. (pending) - Complete Phase 7.3: Node.js prebuilt binaries via napi-rs
 5. (pending) - Complete Phase 7: Prebuilt packages for all language bindings
 

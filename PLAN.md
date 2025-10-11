@@ -183,18 +183,18 @@ Implement a complete, reproducible, minimal pipeline for building, testing, publ
 - ⏸️ **GATE:** Staging workflow produces native gems for all platforms, smoke tests pass (requires GitHub Actions)
 - ✅ Commit: "Complete Phase 7.2: Ruby native gems via rake-compiler-dock"
 
-### 7.3 Node.js Prebuilt Binaries via napi-rs ⏳
-- ⏳ Update `package.json` with napi-rs prebuild configuration
-- ⏳ Replace `publish-npm` job in `release.yml` with napi-rs action matrix
-- ⏳ Build prebuilt binaries for:
-  - macOS: x86_64 (macos-13), aarch64 (macos-14)
-  - Linux: x86_64, aarch64 (cross-compile)
-  - Windows: x86_64 (windows-latest)
-- ⏳ Add `build-node-prebuilds` job to `staging.yml`
-- ⏳ Add `test-node-packages` smoke test to `staging.yml`
-- ⏳ Update `scripts/publish_npm.sh` with comment about CI usage
-- ⏳ **GATE:** Staging workflow produces prebuilt binaries for all platforms, smoke tests pass
-- ⏳ Commit: "Complete Phase 7.3: Node.js prebuilt binaries via napi-rs"
+### 7.3 Node.js Prebuilt Binaries via napi-rs ✅
+- ✅ Update `package.json` with napi-rs prebuild configuration (added aarch64-unknown-linux-gnu)
+- ✅ Replace `publish-npm` job in `release.yml` with matrix build
+- ✅ Build prebuilt binaries for:
+  - macOS: x86_64-apple-darwin (macos-13), aarch64-apple-darwin (macos-14)
+  - Linux: x86_64-unknown-linux-gnu (native), aarch64-unknown-linux-gnu (cross-compile)
+  - Windows: x86_64-pc-windows-msvc (windows-latest)
+- ✅ Add `build-node-prebuilds` and `build-node-prebuilds-linux-aarch64` jobs to `staging.yml`
+- ✅ Add `test-node-packages` smoke test to `staging.yml` (tests on ubuntu, macos, windows)
+- ✅ Update `scripts/publish_npm.sh` with comment about CI usage
+- ⏸️ **GATE:** Staging workflow produces prebuilt binaries for all platforms, smoke tests pass (requires GitHub Actions)
+- ✅ Commit: "Complete Phase 7.3: Node.js prebuilt binaries via napi-rs"
 
 ### 7.4 Unified Validation ⏳
 - ⏳ Add `install-smoke-tests` job to `staging.yml`
