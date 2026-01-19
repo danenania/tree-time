@@ -3,24 +3,18 @@
 require "bundler/gem_tasks"
 require "rspec/core/rake_task"
 require "rb_sys/extensiontask"
-require "rake/extensioncompiler"
 
 RSpec::Core::RakeTask.new(:spec)
 
-RbSys::ExtensionTask.new("mstamp") do |ext|
-  ext.ext_dir       = "ext/mstamp"
-  ext.lib_dir       = "lib/mstamp"
-  ext.config_script = "extconf.rb"  # force the root wrapper
+# Load gemspec (so tasks get metadata and version)
+gemspec = Gem::Specification.load("mstamp.gemspec")
 
-  # Enable cross-compilation for rake-compiler-dock
-  # These platforms will be built via Docker in CI
-  ext.cross_compile = true
-  ext.cross_platform = %w[
-    x86_64-linux
-    aarch64-linux
-    x86_64-darwin
-    arm64-darwin
-  ]
+# Build the extension named "mstamp" (Init_mstamp, lib/mstamp/mstamp.bundle)
+RbSys::ExtensionTask.new("mstamp", gemspec) do |ext|
+  ext.ext_dir          = "ext/mstamp"    # where extconf.rb lives
+  ext.lib_dir          = "lib/mstamp"    # where mstamp.bundle should be installed
+  ext.cargo_crate_name = "mstamp-rb-native"  # Cargo package name
+  ext.cargo_dir        = "."                 # explicit; defaults to "."
 end
 
 task default: [:compile, :spec]

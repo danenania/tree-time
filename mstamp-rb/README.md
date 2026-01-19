@@ -35,13 +35,13 @@ gem 'mstamp'
 require "mstamp"
 
 # Get latest mtime as nanoseconds (Integer)
-ns = Mstamp.latest_mtime(["src", "Gemfile"])
+ns = Mstamp.latest_mtime("src", "Gemfile")
 puts ns  # 1728345678123456789
 ```
 
 ## API
 
-### `Mstamp.latest_mtime(paths, options = {})`
+### `Mstamp.latest_mtime(*paths, **options)`
 
 Returns the latest modification time as **nanoseconds** since UNIX epoch (as Integer).
 
@@ -50,11 +50,11 @@ This is the default and canonical form - provides maximum precision for cache in
 ```ruby
 require "mstamp"
 
-ns = Mstamp.latest_mtime(["src", "Gemfile"])
+ns = Mstamp.latest_mtime("src", "Gemfile")
 puts ns  # 1728345678123456789
 ```
 
-### `Mstamp.latest_mtime_ms(paths, options = {})`
+### `Mstamp.latest_mtime_ms(*paths, **options)`
 
 Returns the latest modification time as **milliseconds** since UNIX epoch (as Integer).
 
@@ -63,11 +63,11 @@ Truncated (not rounded) for consistency.
 ```ruby
 require "mstamp"
 
-ms = Mstamp.latest_mtime_ms(["src"])
+ms = Mstamp.latest_mtime_ms("src")
 puts ms  # 1728345678123
 ```
 
-### `Mstamp.latest_mtime_time(paths, options = {})`
+### `Mstamp.latest_mtime_time(*paths, **options)`
 
 Returns the latest modification time as a **Time** object (UTC).
 
@@ -76,50 +76,46 @@ Precision truncated to microseconds per Ruby's Time limitation.
 ```ruby
 require "mstamp"
 
-time = Mstamp.latest_mtime_time(["src", "spec"])
+time = Mstamp.latest_mtime_time("src", "spec")
 puts time.iso8601  # 2024-10-03T18:07:58Z
 ```
 
-### `Mstamp.latest_mtime_rfc3339(paths, options = {})`
+### `Mstamp.latest_mtime_rfc3339(*paths, **options)`
 
 Returns the latest modification time as an **RFC3339 UTC timestamp** string with nanosecond precision.
 
 ```ruby
 require "mstamp"
 
-timestamp = Mstamp.latest_mtime_rfc3339(["."])
+timestamp = Mstamp.latest_mtime_rfc3339(".")
 puts timestamp  # "2024-10-03T18:07:58.123456789Z"
 ```
 
 ## Options
 
-All functions accept an optional `options` hash:
+All functions accept optional keyword arguments:
 
-```ruby
-{
-  exclude: ["*.tmp", "*.log"],       # Exclude paths matching these glob patterns
-  include: ["*.rb", "*.rs"],         # Include only paths matching these patterns
-  follow_symlinks: true,             # Follow symbolic links (default: false)
-  gitignore: true,                   # Respect .gitignore files (default: false)
-  ignore_hidden: true,               # Ignore hidden files/dotfiles (default: false)
-  max_depth: 5,                      # Maximum directory depth to traverse
-  threads: 4,                        # Number of worker threads (auto if omitted)
-  timeout_ms: 5000,                  # Timeout in milliseconds
-  cwd: "/project"                    # Working directory for relative paths
-}
-```
+- `exclude:` - Array of glob patterns to exclude
+- `include:` - Array of glob patterns to include
+- `follow_symlinks:` - Follow symbolic links (default: false)
+- `gitignore:` - Respect .gitignore files (default: false)
+- `ignore_hidden:` - Ignore hidden files/dotfiles (default: false)
+- `max_depth:` - Maximum directory depth to traverse
+- `threads:` - Number of worker threads (auto if omitted)
+- `timeout_ms:` - Timeout in milliseconds
+- `cwd:` - Working directory for relative paths
 
 ### Example with Options
 
 ```ruby
 require "mstamp"
 
-ns = Mstamp.latest_mtime(["src", "spec"], {
+ns = Mstamp.latest_mtime("src", "spec",
   exclude: ["*.tmp", "*.log"],
   gitignore: true,
   threads: 4,
   max_depth: 5
-})
+)
 ```
 
 ## Error Handling
@@ -130,7 +126,7 @@ All functions raise standard Ruby exceptions:
 require "mstamp"
 
 begin
-  Mstamp.latest_mtime([])
+  Mstamp.latest_mtime
 rescue ArgumentError => e
   puts e.message  # "no paths were checked"
 end
@@ -148,7 +144,7 @@ Common exceptions:
 ```ruby
 require "mstamp"
 
-ns = Mstamp.latest_mtime(["src"])
+ns = Mstamp.latest_mtime("src")
 puts "Latest mtime: #{ns} ns"
 ```
 
@@ -157,11 +153,11 @@ puts "Latest mtime: #{ns} ns"
 ```ruby
 require "mstamp"
 
-ns = Mstamp.latest_mtime([
+ns = Mstamp.latest_mtime(
   "lib/**/*.rb",
   "spec/**/*.rb",
   "Gemfile"
-])
+)
 ```
 
 ### With Gitignore Support
@@ -169,10 +165,10 @@ ns = Mstamp.latest_mtime([
 ```ruby
 require "mstamp"
 
-ns = Mstamp.latest_mtime(["."], {
+ns = Mstamp.latest_mtime(".",
   gitignore: true,
   exclude: ["*.tmp"]
-})
+)
 ```
 
 ### Timeout Protection
@@ -181,9 +177,9 @@ ns = Mstamp.latest_mtime(["."], {
 require "mstamp"
 
 begin
-  Mstamp.latest_mtime(["/large/directory"], {
+  Mstamp.latest_mtime("/large/directory",
     timeout_ms: 5000  # 5 second timeout
-  })
+  )
 rescue Timeout::Error
   puts "Operation timed out!"
 end
@@ -200,7 +196,7 @@ def get_cached_data
   cache = JSON.parse(File.read(cache_file))
 
   # Check if source files changed
-  current_mtime = Mstamp.latest_mtime(["lib/**/*.rb"])
+  current_mtime = Mstamp.latest_mtime("lib/**/*.rb")
 
   if current_mtime > cache["mtime"].to_i
     # Cache is stale, regenerate
@@ -221,7 +217,7 @@ end
 ```ruby
 require "mstamp"
 
-time = Mstamp.latest_mtime_time(["src"])
+time = Mstamp.latest_mtime_time("src")
 puts "Last modified: #{time.strftime('%Y-%m-%d %H:%M:%S %Z')}"
 ```
 
@@ -231,19 +227,19 @@ puts "Last modified: #{time.strftime('%Y-%m-%d %H:%M:%S %Z')}"
 require "mstamp"
 
 # Nanosecond precision (default)
-ns = Mstamp.latest_mtime(["src"])
+ns = Mstamp.latest_mtime("src")
 puts "Nanoseconds: #{ns}"
 
 # Milliseconds
-ms = Mstamp.latest_mtime_ms(["src"])
+ms = Mstamp.latest_mtime_ms("src")
 puts "Milliseconds: #{ms}"
 
 # Ruby Time object
-time = Mstamp.latest_mtime_time(["src"])
+time = Mstamp.latest_mtime_time("src")
 puts "Time: #{time}"
 
 # RFC3339 string
-rfc = Mstamp.latest_mtime_rfc3339(["src"])
+rfc = Mstamp.latest_mtime_rfc3339("src")
 puts "RFC3339: #{rfc}"
 ```
 

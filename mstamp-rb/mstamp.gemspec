@@ -19,15 +19,9 @@ Gem::Specification.new do |spec|
   spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/main/CHANGELOG.md"
 
   # Specify which files should be added to the gem when it is released.
-  spec.files = Dir[
-    "lib/**/*",
-    "ext/**/*",
-    "Cargo.toml",
-    "src/**/*",
-    "README.md",
-    "LICENSE",
-    "CHANGELOG.md"
-  ]
+  spec.files = Dir.chdir(__dir__) { `git ls-files -z`.split("\x0") }
+  # Exclude built native artifacts just in case they exist in the working tree
+  spec.files.reject! { |f| f.end_with?(".bundle", ".so", ".dll") }
 
   spec.bindir = "exe"
   spec.executables = []

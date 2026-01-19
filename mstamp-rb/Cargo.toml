@@ -2,15 +2,15 @@
 # Empty workspace to make this crate independent from parent workspace
 
 [package]
-name = "mstamp"
+name = "mstamp-rb-native"
 version = "0.1.0"
-edition = "2024"
+edition = "2021"
 
 [lib]
 name = "mstamp"
 crate-type = ["cdylib"]
 
 [dependencies]
-mstamp-core = { path = "../mstamp-core" }
+mstamp = { path = "../mstamp-core" }
 magnus = "0.8"
 chrono = "0.4"

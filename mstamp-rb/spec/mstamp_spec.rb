@@ -7,7 +7,7 @@ RSpec.describe Mstamp do
         file = File.join(dir, "test.txt")
         File.write(file, "test content")
 
-        result = Mstamp.latest_mtime([file])
+        result = Mstamp.latest_mtime(file)
         expect(result).to be_a(Integer)
         expect(result).to be > 0
       end
@@ -15,7 +15,7 @@ RSpec.describe Mstamp do
 
     it "raises ArgumentError for empty paths" do
       expect {
-        Mstamp.latest_mtime([])
+        Mstamp.latest_mtime
       }.to raise_error(ArgumentError, /no paths were checked/)
     end
 
@@ -25,7 +25,7 @@ RSpec.describe Mstamp do
         File.write(file, "test content")
 
         expect {
-          Mstamp.latest_mtime([dir], include: ["[invalid"])
+          Mstamp.latest_mtime(dir, include: ["[invalid"])
         }.to raise_error(ArgumentError, /glob|pattern/i)
       end
     end
@@ -37,7 +37,7 @@ RSpec.describe Mstamp do
         File.write(file1, "content 1")
         File.write(file2, "content 2")
 
-        result = Mstamp.latest_mtime([file1, file2])
+        result = Mstamp.latest_mtime(file1, file2)
         expect(result).to be_a(Integer)
         expect(result).to be > 0
       end
@@ -48,11 +48,11 @@ RSpec.describe Mstamp do
         file = File.join(dir, "test.txt")
         File.write(file, "test content")
 
-        result = Mstamp.latest_mtime([dir], {
+        result = Mstamp.latest_mtime(dir,
           exclude: ["*.tmp"],
           gitignore: true,
           threads: 2
-        })
+        )
         expect(result).to be_a(Integer)
         expect(result).to be > 0
       end
@@ -65,7 +65,7 @@ RSpec.describe Mstamp do
         file = File.join(dir, "test.txt")
         File.write(file, "test content")
 
-        result = Mstamp.latest_mtime_ms([file])
+        result = Mstamp.latest_mtime_ms(file)
         expect(result).to be_a(Integer)
         expect(result).to be > 0
       end
@@ -76,8 +76,8 @@ RSpec.describe Mstamp do
         file = File.join(dir, "test.txt")
         File.write(file, "test content")
 
-        ns = Mstamp.latest_mtime([file])
-        ms = Mstamp.latest_mtime_ms([file])
+        ns = Mstamp.latest_mtime(file)
+        ms = Mstamp.latest_mtime_ms(file)
 
         expected_ms = ns / 1_000_000
         expect(ms).to eq(expected_ms)
@@ -91,7 +91,7 @@ RSpec.describe Mstamp do
         file = File.join(dir, "test.txt")
         File.write(file, "test content")
 
-        result = Mstamp.latest_mtime_time([file])
+        result = Mstamp.latest_mtime_time(file)
         expect(result).to be_a(Time)
       end
     end
@@ -101,7 +101,7 @@ RSpec.describe Mstamp do
         file = File.join(dir, "test.txt")
         File.write(file, "test content")
 
-        time = Mstamp.latest_mtime_time([file])
+        time = Mstamp.latest_mtime_time(file)
         expect(time.utc?).to be true
       end
     end
@@ -111,8 +111,8 @@ RSpec.describe Mstamp do
         file = File.join(dir, "test.txt")
         File.write(file, "test content")
 
-        ms = Mstamp.latest_mtime_ms([file])
-        time = Mstamp.latest_mtime_time([file])
+        ms = Mstamp.latest_mtime_ms(file)
+        time = Mstamp.latest_mtime_time(file)
 
         # Convert Time to milliseconds
         time_ms = (time.to_f * 1000).to_i
@@ -127,7 +127,7 @@ RSpec.describe Mstamp do
         file = File.join(dir, "test.txt")
         File.write(file, "test content")
 
-        result = Mstamp.latest_mtime_rfc3339([file])
+        result = Mstamp.latest_mtime_rfc3339(file)
         expect(result).to be_a(String)
       end
     end
@@ -137,7 +137,7 @@ RSpec.describe Mstamp do
         file = File.join(dir, "test.txt")
         File.write(file, "test content")
 
-        rfc3339 = Mstamp.latest_mtime_rfc3339([file])
+        rfc3339 = Mstamp.latest_mtime_rfc3339(file)
 
         # Check format: YYYY-MM-DDTHH:MM:SS.nnnnnnnnnZ
         expect(rfc3339).to end_with('Z')
@@ -158,8 +158,8 @@ RSpec.describe Mstamp do
         file = File.join(dir, "test.txt")
         File.write(file, "test content")
 
-        rfc3339 = Mstamp.latest_mtime_rfc3339([file])
-        time = Mstamp.latest_mtime_time([file])
+        rfc3339 = Mstamp.latest_mtime_rfc3339(file)
+        time = Mstamp.latest_mtime_time(file)
 
         # Parse RFC3339 string
         parsed_time = Time.iso8601(rfc3339)
@@ -176,10 +176,10 @@ RSpec.describe Mstamp do
         file = File.join(dir, "test.txt")
         File.write(file, "test content")
 
-        ns = Mstamp.latest_mtime([file])
-        ms = Mstamp.latest_mtime_ms([file])
-        time = Mstamp.latest_mtime_time([file])
-        rfc3339 = Mstamp.latest_mtime_rfc3339([file])
+        ns = Mstamp.latest_mtime(file)
+        ms = Mstamp.latest_mtime_ms(file)
+        time = Mstamp.latest_mtime_time(file)
+        rfc3339 = Mstamp.latest_mtime_rfc3339(file)
 
         # Verify all represent the same instant (within ms precision)
         ns_as_ms = ns / 1_000_000
@@ -203,7 +203,7 @@ RSpec.describe Mstamp do
           File.write(File.join(dir, "test.tmp"), "content")
           File.write(File.join(dir, "test.log"), "content")
 
-          result = Mstamp.latest_mtime([dir], exclude: ["*.tmp", "*.log"])
+          result = Mstamp.latest_mtime(dir, exclude: ["*.tmp", "*.log"])
           expect(result).to be_a(Integer)
           expect(result).to be > 0
         end
@@ -216,7 +216,7 @@ RSpec.describe Mstamp do
           File.write(File.join(dir, "test.rb"), "puts 'hello'")
           File.write(File.join(dir, "test.txt"), "content")
 
-          result = Mstamp.latest_mtime([dir], include: ["*.rb"])
+          result = Mstamp.latest_mtime(dir, include: ["*.rb"])
           expect(result).to be_a(Integer)
           expect(result).to be > 0
         end
@@ -231,7 +231,7 @@ RSpec.describe Mstamp do
           File.write(File.join(subdir, "deep.txt"), "deep content")
           File.write(File.join(dir, "shallow.txt"), "shallow content")
 
-          result = Mstamp.latest_mtime([dir], max_depth: 1)
+          result = Mstamp.latest_mtime(dir, max_depth: 1)
           expect(result).to be_a(Integer)
           expect(result).to be > 0
         end
@@ -244,7 +244,7 @@ RSpec.describe Mstamp do
           file = File.join(dir, "test.txt")
           File.write(file, "content")
 
-          result = Mstamp.latest_mtime([dir], follow_symlinks: true)
+          result = Mstamp.latest_mtime(dir, follow_symlinks: true)
           expect(result).to be_a(Integer)
           expect(result).to be > 0
         end
@@ -257,7 +257,7 @@ RSpec.describe Mstamp do
           File.write(File.join(dir, ".hidden"), "hidden content")
           File.write(File.join(dir, "regular.txt"), "regular content")
 
-          result = Mstamp.latest_mtime([dir], ignore_hidden: true)
+          result = Mstamp.latest_mtime(dir, ignore_hidden: true)
           expect(result).to be_a(Integer)
           expect(result).to be > 0
         end
@@ -270,7 +270,7 @@ RSpec.describe Mstamp do
           file = File.join(dir, "test.txt")
           File.write(file, "content")
 
-          result = Mstamp.latest_mtime([dir], gitignore: true)
+          result = Mstamp.latest_mtime(dir, gitignore: true)
           expect(result).to be_a(Integer)
           expect(result).to be > 0
         end
@@ -283,7 +283,7 @@ RSpec.describe Mstamp do
           file = File.join(dir, "test.txt")
           File.write(file, "content")
 
-          result = Mstamp.latest_mtime([dir], threads: 4)
+          result = Mstamp.latest_mtime(dir, threads: 4)
           expect(result).to be_a(Integer)
           expect(result).to be > 0
         end
@@ -297,7 +297,7 @@ RSpec.describe Mstamp do
           File.write(file, "content")
 
           # Use a very large timeout that shouldn't trigger
-          result = Mstamp.latest_mtime([dir], timeout_ms: 10000)
+          result = Mstamp.latest_mtime(dir, timeout_ms: 10000)
           expect(result).to be_a(Integer)
           expect(result).to be > 0
         end
@@ -310,7 +310,7 @@ RSpec.describe Mstamp do
 
           # Note: This test may or may not trigger timeout depending on machine speed
           begin
-            result = Mstamp.latest_mtime([dir], timeout_ms: 1)
+            result = Mstamp.latest_mtime(dir, timeout_ms: 1)
             # If it succeeds, verify it's valid
             expect(result).to be_a(Integer)
             expect(result).to be > 0
@@ -328,7 +328,7 @@ RSpec.describe Mstamp do
           file = File.join(dir, "test.txt")
           File.write(file, "content")
 
-          result = Mstamp.latest_mtime(["test.txt"], cwd: dir)
+          result = Mstamp.latest_mtime("test.txt", cwd: dir)
           expect(result).to be_a(Integer)
           expect(result).to be > 0
         end

@@ -3,8 +3,8 @@ use magnus::{Error, RHash, Value, define_module, exception, function, prelude::*
 use std::time::UNIX_EPOCH;
 
 /// Parse Ruby options hash into Rust Options struct
-fn parse_options(rb_opts: Value) -> Result<mstamp_core::Options, Error> {
-    let mut opts = mstamp_core::Options::default();
+fn parse_options(rb_opts: Value) -> Result<mstamp::Options, Error> {
+    let mut opts = mstamp::Options::default();
 
     if !rb_opts.is_nil() {
         let hash: RHash = TryConvert::try_convert(rb_opts)?;
@@ -86,26 +86,26 @@ fn parse_options(rb_opts: Value) -> Result<mstamp_core::Options, Error> {
 }
 
 /// Convert Rust Error to Ruby exception
-fn convert_error(err: mstamp_core::Error) -> Error {
+fn convert_error(err: mstamp::Error) -> Error {
     match err {
-        mstamp_core::Error::Timeout => {
+        mstamp::Error::Timeout => {
             // Timeout::Error in Ruby
             let timeout_class = magnus::eval("Timeout::Error").unwrap();
             Error::new(timeout_class, "timeout")
         }
-        mstamp_core::Error::NoneChecked => {
+        mstamp::Error::NoneChecked => {
             Error::new(exception::arg_error(), "no paths were checked")
         }
-        mstamp_core::Error::InvalidParams { message } => {
+        mstamp::Error::InvalidParams { message } => {
             Error::new(exception::arg_error(), format!("invalid parameters: {}", message))
         }
-        mstamp_core::Error::InvalidGlob { pattern, message, .. } => {
+        mstamp::Error::InvalidGlob { pattern, message, .. } => {
             Error::new(exception::arg_error(), format!("invalid glob pattern {}: {}", pattern, message))
         }
-        mstamp_core::Error::CompileFilters { message, .. } => {
+        mstamp::Error::CompileFilters { message, .. } => {
             Error::new(exception::arg_error(), format!("failed to compile filters: {}", message))
         }
-        mstamp_core::Error::Io(io_err) => {
+        mstamp::Error::Io(io_err) => {
             Error::new(exception::runtime_error(), io_err.to_string())
         }
     }
@@ -115,7 +115,7 @@ fn convert_error(err: mstamp_core::Error) -> Error {
 fn latest_mtime(paths: Vec<String>, options: Value) -> Result<u128, Error> {
     let opts = parse_options(options)?;
 
-    let system_time = mstamp_core::latest_mtime(&paths, &opts)
+    let system_time = mstamp::latest_mtime(&paths, &opts)
         .map_err(convert_error)?;
 
     let nanos = system_time
@@ -130,7 +130,7 @@ fn latest_mtime(paths: Vec<String>, options: Value) -> Result<u128, Error> {
 fn latest_mtime_ms(paths: Vec<String>, options: Value) -> Result<u64, Error> {
     let opts = parse_options(options)?;
 
-    let system_time = mstamp_core::latest_mtime(&paths, &opts)
+    let system_time = mstamp::latest_mtime(&paths, &opts)
         .map_err(convert_error)?;
 
     let nanos = system_time
@@ -148,7 +148,7 @@ fn latest_mtime_ms(paths: Vec<String>, options: Value) -> Result<u64, Error> {
 fn latest_mtime_time(paths: Vec<String>, options: Value) -> Result<Value, Error> {
     let opts = parse_options(options)?;
 
-    let system_time = mstamp_core::latest_mtime(&paths, &opts)
+    let system_time = mstamp::latest_mtime(&paths, &opts)
         .map_err(convert_error)?;
 
     let nanos = system_time
@@ -172,7 +172,7 @@ fn latest_mtime_time(paths: Vec<String>, options: Value) -> Result<Value, Error>
 fn latest_mtime_rfc3339(paths: Vec<String>, options: Value) -> Result<String, Error> {
     let opts = parse_options(options)?;
 
-    let system_time = mstamp_core::latest_mtime(&paths, &opts)
+    let system_time = mstamp::latest_mtime(&paths, &opts)
         .map_err(convert_error)?;
 
     let nanos = system_time
@@ -191,7 +191,7 @@ fn latest_mtime_rfc3339(paths: Vec<String>, options: Value) -> Result<String, Er
     Ok(format!("{}", dt.format("%Y-%m-%dT%H:%M:%S%.9fZ")))
 }
 
-#[magnus::init]
+#[magnus::init(name = "mstamp")]
 fn init() -> Result<(), Error> {
     let module = define_module("Mstamp")?;
     module.define_module_function("latest_mtime", function!(latest_mtime, 2))?;
