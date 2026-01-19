@@ -1,5 +1,5 @@
-use filetime::{FileTime, set_file_mtime, set_symlink_file_times};
-use mstamp_core::{Error, Options, latest_mtime};
+use filetime::{set_file_mtime, set_symlink_file_times, FileTime};
+use mstamp::{latest_mtime, Error, Options};
 use std::{
     fs,
     path::PathBuf,

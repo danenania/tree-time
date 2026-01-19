@@ -10,7 +10,7 @@ pub use options::Options;
 use portable_atomic::AtomicU128;
 use std::{
     path::Path,
-    sync::{Arc, atomic::Ordering},
+    sync::{atomic::Ordering, Arc},
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 use tracing;

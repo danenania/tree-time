@@ -12,15 +12,15 @@ echo "==> Building mstamp-core"
 echo ""
 
 echo "--- Running cargo fmt check"
-cargo fmt --package mstamp-core -- --check
+cargo fmt --package mstamp -- --check
 
 echo ""
 echo "--- Running cargo clippy (warnings only, non-blocking)"
-cargo clippy --package mstamp-core -- -D warnings || echo "⚠️  Clippy warnings present (non-blocking)"
+cargo clippy --package mstamp -- -D warnings || echo "⚠️  Clippy warnings present (non-blocking)"
 
 echo ""
 echo "--- Running cargo test"
-cargo test --package mstamp-core
+cargo test --package mstamp
 
 echo ""
 echo "✅ mstamp-core build and tests passed"

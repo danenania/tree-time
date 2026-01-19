@@ -1,14 +1,14 @@
 use crate::errors::{Error, GlobSource};
-use crate::helpers::{PathInfo, get_path_info};
+use crate::helpers::{get_path_info, PathInfo};
 use crate::options::Options;
-use ignore::{DirEntry, WalkBuilder, WalkState, overrides::OverrideBuilder};
+use ignore::{overrides::OverrideBuilder, DirEntry, WalkBuilder, WalkState};
 use std::{
     collections::{HashMap, HashSet},
     fs::{self, Metadata},
     path::{Path, PathBuf},
     sync::{
-        Arc,
         atomic::{AtomicBool, Ordering},
+        Arc,
     },
     time::Instant,
 };
