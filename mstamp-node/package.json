@@ -2,8 +2,8 @@
   "name": "mstamp",
   "version": "0.1.0",
   "description": "Fast, parallel file modification time checking with support for glob patterns, gitignore, and more",
-  "main": "index.js",
-  "types": "index.d.ts",
+  "main": "wrapper.js",
+  "types": "wrapper.d.ts",
   "engines": {
     "node": ">=16"
   },
@@ -27,6 +27,8 @@
   "files": [
     "index.js",
     "index.d.ts",
+    "wrapper.js",
+    "wrapper.d.ts",
     "*.node"
   ],
   "napi": {

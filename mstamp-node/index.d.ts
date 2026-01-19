@@ -29,29 +29,22 @@ export interface JsOptions {
  *
  * This function runs asynchronously to avoid blocking the event loop.
  */
-export declare function latestMtime(...paths: string[]): Promise<bigint>
-export declare function latestMtime(...args: [...paths: string[], options: JsOptions]): Promise<bigint>
-
+export declare function latestMtime(paths: Array<string>, options?: JsOptions | undefined | null): Promise<bigint>
 /**
  * Returns the latest modification time as milliseconds since UNIX epoch (as number)
  *
  * This function runs asynchronously to avoid blocking the event loop.
  */
-export declare function latestMtimeMs(...paths: string[]): Promise<number>
-export declare function latestMtimeMs(...args: [...paths: string[], options: JsOptions]): Promise<number>
-
+export declare function latestMtimeMs(paths: Array<string>, options?: JsOptions | undefined | null): Promise<number>
 /**
  * Returns the latest modification time as an RFC3339 UTC timestamp string with nanosecond precision
  *
  * This function runs asynchronously to avoid blocking the event loop.
  */
-export declare function latestMtimeRfc3339(...paths: string[]): Promise<string>
-export declare function latestMtimeRfc3339(...args: [...paths: string[], options: JsOptions]): Promise<string>
-
+export declare function latestMtimeRfc3339(paths: Array<string>, options?: JsOptions | undefined | null): Promise<string>
 /**
  * Returns the latest modification time as a JavaScript Date object
  *
  * This function runs asynchronously to avoid blocking the event loop.
  */
-export declare function latestMtimeDate(...paths: string[]): Promise<Date>
-export declare function latestMtimeDate(...args: [...paths: string[], options: JsOptions]): Promise<Date>
+export declare function latestMtimeDate(paths: Array<string>, options?: JsOptions | undefined | null): Promise<Date>

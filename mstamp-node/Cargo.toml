@@ -7,7 +7,7 @@ edition = "2024"
 crate-type = ["cdylib"]
 
 [dependencies]
-mstamp-core = { path = "../mstamp-core" }
+mstamp-core = { path = "../mstamp-core", package = "mstamp" }
 napi = { version = "2", features = ["napi8", "chrono_date"] }
 napi-derive = "2"
 chrono = "0.4"

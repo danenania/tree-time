@@ -10,7 +10,7 @@ const {
   latestMtimeMs,
   latestMtimeRfc3339,
   latestMtimeDate
-} = require('../index.js');
+} = require('..');
 
 describe('mstamp', () => {
   let tmpDir;
