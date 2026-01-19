@@ -29,30 +29,30 @@ describe('mstamp', () => {
   });
 
   it('latestMtime returns BigInt for a known file', async () => {
-    const result = await latestMtime([testFile]);
+    const result = await latestMtime(testFile);
     assert.strictEqual(typeof result, 'bigint', 'Result should be a BigInt');
     assert.ok(result > 0n, 'BigInt should be positive');
   });
 
   it('latestMtimeMs matches floor division of BigInt/1e6', async () => {
-    const ns = await latestMtime([testFile]);
-    const ms = await latestMtimeMs([testFile]);
+    const ns = await latestMtime(testFile);
+    const ms = await latestMtimeMs(testFile);
 
     const expectedMs = Number(ns / 1000000n);
     assert.strictEqual(ms, expectedMs, 'Milliseconds should match floor(ns/1e6)');
   });
 
   it('latestMtimeDate returns Date and matches ms value', async () => {
-    const ms = await latestMtimeMs([testFile]);
-    const date = await latestMtimeDate([testFile]);
+    const ms = await latestMtimeMs(testFile);
+    const date = await latestMtimeDate(testFile);
 
     assert.ok(date instanceof Date, 'Result should be a Date object');
     assert.strictEqual(date.getTime(), ms, 'Date.getTime() should match milliseconds');
   });
 
   it('latestMtimeRfc3339 parses to same instant', async () => {
-    const rfc3339 = await latestMtimeRfc3339([testFile]);
-    const date = await latestMtimeDate([testFile]);
+    const rfc3339 = await latestMtimeRfc3339(testFile);
+    const date = await latestMtimeDate(testFile);
 
     // Parse RFC3339 string to Date
     const parsedDate = new Date(rfc3339);
@@ -74,7 +74,7 @@ describe('mstamp', () => {
   it('Invalid glob rejects promise with readable message', async () => {
     await assert.rejects(
       async () => {
-        await latestMtime([tmpDir], { include: ['[invalid'] });
+        await latestMtime(tmpDir, { include: ['[invalid'] });
       },
       (err) => {
         assert.ok(err.message.includes('glob') || err.message.includes('pattern'),
@@ -88,11 +88,11 @@ describe('mstamp', () => {
   it('Empty paths array rejects with error', async () => {
     await assert.rejects(
       async () => {
-        await latestMtime([]);
+        await latestMtime();
       },
       (err) => {
-        assert.ok(err.message.includes('path') || err.message.includes('required'),
-          'Error message should mention path or required');
+        assert.ok(err.message.includes('path') || err.message.includes('required') || err.message.includes('checked'),
+          'Error message should mention path, required, or checked');
         return true;
       },
       'Should reject with parameter error'
@@ -104,7 +104,7 @@ describe('mstamp', () => {
     // depending on machine speed. We just verify the option is accepted.
     try {
       // Use a very small timeout - may or may not trigger
-      const result = await latestMtime([tmpDir], { timeoutMs: 1 });
+      const result = await latestMtime(tmpDir, { timeoutMs: 1 });
       // If it succeeds, that's okay - the operation was fast enough
       assert.ok(result > 0n, 'Should return valid timestamp if no timeout');
     } catch (err) {
@@ -117,12 +117,12 @@ describe('mstamp', () => {
     const file2 = path.join(tmpDir, 'test2.txt');
     await fs.writeFile(file2, 'test content 2');
 
-    const result = await latestMtime([testFile, file2]);
+    const result = await latestMtime(testFile, file2);
     assert.ok(result > 0n, 'Should return valid timestamp for multiple paths');
   });
 
   it('Works with options (exclude, gitignore)', async () => {
-    const result = await latestMtime([tmpDir], {
+    const result = await latestMtime(tmpDir, {
       exclude: ['*.tmp'],
       gitignore: true
     });
@@ -130,10 +130,10 @@ describe('mstamp', () => {
   });
 
   it('All formats return consistent timestamps for same file', async () => {
-    const ns = await latestMtime([testFile]);
-    const ms = await latestMtimeMs([testFile]);
-    const rfc3339 = await latestMtimeRfc3339([testFile]);
-    const date = await latestMtimeDate([testFile]);
+    const ns = await latestMtime(testFile);
+    const ms = await latestMtimeMs(testFile);
+    const rfc3339 = await latestMtimeRfc3339(testFile);
+    const date = await latestMtimeDate(testFile);
 
     // Verify all represent the same instant (within ms precision)
     const nsAsMs = Number(ns / 1000000n);

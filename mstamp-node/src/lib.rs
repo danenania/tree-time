@@ -5,7 +5,7 @@ use std::time::UNIX_EPOCH;
 
 /// Options for configuring mstamp behavior
 #[napi(object)]
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub struct JsOptions {
     /// Exclude paths matching the given glob patterns
     pub exclude: Option<Vec<String>>,
@@ -86,83 +86,166 @@ fn convert_error(err: mstamp_core::Error) -> napi::Error {
     }
 }
 
-/// Returns the latest modification time as nanoseconds since UNIX epoch (as BigInt)
+// Task for latest_mtime (returns BigInt nanoseconds)
+pub struct LatestMtimeTask {
+    paths: Vec<String>,
+    opts: mstamp_core::Options,
+}
+
 #[napi]
-pub fn latest_mtime(paths: Vec<String>, options: Option<JsOptions>) -> Result<BigInt> {
+impl Task for LatestMtimeTask {
+    type Output = u128;
+    type JsValue = BigInt;
+
+    fn compute(&mut self) -> Result<Self::Output> {
+        let system_time = mstamp_core::latest_mtime(&self.paths, &self.opts)
+            .map_err(convert_error)?;
+
+        let nanos = system_time
+            .duration_since(UNIX_EPOCH)
+            .map_err(|_| napi::Error::from_reason("timestamp before UNIX epoch"))?
+            .as_nanos();
+
+        Ok(nanos)
+    }
+
+    fn resolve(&mut self, _env: Env, output: Self::Output) -> Result<Self::JsValue> {
+        Ok(BigInt::from(output))
+    }
+}
+
+/// Returns the latest modification time as nanoseconds since UNIX epoch (as BigInt)
+///
+/// This function runs asynchronously to avoid blocking the event loop.
+#[napi]
+pub fn latest_mtime(paths: Vec<String>, options: Option<JsOptions>) -> AsyncTask<LatestMtimeTask> {
     let opts: mstamp_core::Options = options.unwrap_or_default().into();
+    AsyncTask::new(LatestMtimeTask { paths, opts })
+}
 
-    let system_time = mstamp_core::latest_mtime(&paths, &opts)
-        .map_err(convert_error)?;
+// Task for latest_mtime_ms (returns number milliseconds)
+pub struct LatestMtimeMsTask {
+    paths: Vec<String>,
+    opts: mstamp_core::Options,
+}
 
-    let nanos = system_time
-        .duration_since(UNIX_EPOCH)
-        .map_err(|_| napi::Error::from_reason("timestamp before UNIX epoch"))?
-        .as_nanos();
+#[napi]
+impl Task for LatestMtimeMsTask {
+    type Output = u64;
+    type JsValue = f64;
 
-    Ok(BigInt::from(nanos))
+    fn compute(&mut self) -> Result<Self::Output> {
+        let system_time = mstamp_core::latest_mtime(&self.paths, &self.opts)
+            .map_err(convert_error)?;
+
+        let nanos = system_time
+            .duration_since(UNIX_EPOCH)
+            .map_err(|_| napi::Error::from_reason("timestamp before UNIX epoch"))?
+            .as_nanos();
+
+        // Truncate to milliseconds (floor division)
+        let ms = (nanos / 1_000_000) as u64;
+        Ok(ms)
+    }
+
+    fn resolve(&mut self, _env: Env, output: Self::Output) -> Result<Self::JsValue> {
+        Ok(output as f64)
+    }
 }
 
 /// Returns the latest modification time as milliseconds since UNIX epoch (as number)
+///
+/// This function runs asynchronously to avoid blocking the event loop.
 #[napi]
-pub fn latest_mtime_ms(paths: Vec<String>, options: Option<JsOptions>) -> Result<f64> {
+pub fn latest_mtime_ms(paths: Vec<String>, options: Option<JsOptions>) -> AsyncTask<LatestMtimeMsTask> {
     let opts: mstamp_core::Options = options.unwrap_or_default().into();
+    AsyncTask::new(LatestMtimeMsTask { paths, opts })
+}
 
-    let system_time = mstamp_core::latest_mtime(&paths, &opts)
-        .map_err(convert_error)?;
+// Task for latest_mtime_rfc3339 (returns RFC3339 string)
+pub struct LatestMtimeRfc3339Task {
+    paths: Vec<String>,
+    opts: mstamp_core::Options,
+}
 
-    let nanos = system_time
-        .duration_since(UNIX_EPOCH)
-        .map_err(|_| napi::Error::from_reason("timestamp before UNIX epoch"))?
-        .as_nanos();
+#[napi]
+impl Task for LatestMtimeRfc3339Task {
+    type Output = String;
+    type JsValue = String;
 
-    // Truncate to milliseconds (floor division)
-    let ms = (nanos / 1_000_000) as f64;
+    fn compute(&mut self) -> Result<Self::Output> {
+        let system_time = mstamp_core::latest_mtime(&self.paths, &self.opts)
+            .map_err(convert_error)?;
 
-    Ok(ms)
+        let nanos = system_time
+            .duration_since(UNIX_EPOCH)
+            .map_err(|_| napi::Error::from_reason("timestamp before UNIX epoch"))?
+            .as_nanos();
+
+        // Convert to seconds and nanoseconds
+        let secs = (nanos / 1_000_000_000) as i64;
+        let nsecs = (nanos % 1_000_000_000) as u32;
+
+        let dt = DateTime::<Utc>::from_timestamp(secs, nsecs)
+            .ok_or_else(|| napi::Error::from_reason("invalid timestamp"))?;
+
+        Ok(format!("{}", dt.format("%Y-%m-%dT%H:%M:%S%.9fZ")))
+    }
+
+    fn resolve(&mut self, _env: Env, output: Self::Output) -> Result<Self::JsValue> {
+        Ok(output)
+    }
 }
 
 /// Returns the latest modification time as an RFC3339 UTC timestamp string with nanosecond precision
+///
+/// This function runs asynchronously to avoid blocking the event loop.
 #[napi]
-pub fn latest_mtime_rfc3339(paths: Vec<String>, options: Option<JsOptions>) -> Result<String> {
+pub fn latest_mtime_rfc3339(paths: Vec<String>, options: Option<JsOptions>) -> AsyncTask<LatestMtimeRfc3339Task> {
     let opts: mstamp_core::Options = options.unwrap_or_default().into();
+    AsyncTask::new(LatestMtimeRfc3339Task { paths, opts })
+}
 
-    let system_time = mstamp_core::latest_mtime(&paths, &opts)
-        .map_err(convert_error)?;
+// Task for latest_mtime_date (returns JavaScript Date)
+pub struct LatestMtimeDateTask {
+    paths: Vec<String>,
+    opts: mstamp_core::Options,
+}
 
-    let nanos = system_time
-        .duration_since(UNIX_EPOCH)
-        .map_err(|_| napi::Error::from_reason("timestamp before UNIX epoch"))?
-        .as_nanos();
+#[napi]
+impl Task for LatestMtimeDateTask {
+    type Output = DateTime<Utc>;
+    type JsValue = DateTime<Utc>;
 
-    // Convert to seconds and nanoseconds
-    let secs = (nanos / 1_000_000_000) as i64;
-    let nsecs = (nanos % 1_000_000_000) as u32;
+    fn compute(&mut self) -> Result<Self::Output> {
+        let system_time = mstamp_core::latest_mtime(&self.paths, &self.opts)
+            .map_err(convert_error)?;
 
-    let dt = DateTime::<Utc>::from_timestamp(secs, nsecs)
-        .ok_or_else(|| napi::Error::from_reason("invalid timestamp"))?;
+        let nanos = system_time
+            .duration_since(UNIX_EPOCH)
+            .map_err(|_| napi::Error::from_reason("timestamp before UNIX epoch"))?
+            .as_nanos();
 
-    Ok(format!("{}", dt.format("%Y-%m-%dT%H:%M:%S%.9fZ")))
+        // Convert to seconds and nanoseconds
+        let secs = (nanos / 1_000_000_000) as i64;
+        let nsecs = (nanos % 1_000_000_000) as u32;
+
+        let dt = DateTime::<Utc>::from_timestamp(secs, nsecs)
+            .ok_or_else(|| napi::Error::from_reason("invalid timestamp"))?;
+
+        Ok(dt)
+    }
+
+    fn resolve(&mut self, _env: Env, output: Self::Output) -> Result<Self::JsValue> {
+        Ok(output)
+    }
 }
 
 /// Returns the latest modification time as a JavaScript Date object
+///
+/// This function runs asynchronously to avoid blocking the event loop.
 #[napi]
-pub fn latest_mtime_date(paths: Vec<String>, options: Option<JsOptions>) -> Result<chrono::DateTime<Utc>> {
+pub fn latest_mtime_date(paths: Vec<String>, options: Option<JsOptions>) -> AsyncTask<LatestMtimeDateTask> {
     let opts: mstamp_core::Options = options.unwrap_or_default().into();
-
-    let system_time = mstamp_core::latest_mtime(&paths, &opts)
-        .map_err(convert_error)?;
-
-    let nanos = system_time
-        .duration_since(UNIX_EPOCH)
-        .map_err(|_| napi::Error::from_reason("timestamp before UNIX epoch"))?
-        .as_nanos();
-
-    // Convert to seconds and nanoseconds
-    let secs = (nanos / 1_000_000_000) as i64;
-    let nsecs = (nanos % 1_000_000_000) as u32;
-
-    let dt = DateTime::<Utc>::from_timestamp(secs, nsecs)
-        .ok_or_else(|| napi::Error::from_reason("invalid timestamp"))?;
-
-    Ok(dt)
+    AsyncTask::new(LatestMtimeDateTask { paths, opts })
 }

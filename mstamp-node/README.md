@@ -30,51 +30,51 @@ npm install mstamp
 import { latestMtime } from "mstamp";
 
 // Get latest mtime as nanoseconds (BigInt)
-const ns = await latestMtime(["src", "package.json"]);
+const ns = await latestMtime("src", "package.json");
 console.log(ns); // 1728345678123456789n
 ```
 
 ## API
 
-### `latestMtime(paths, options?)`
+### `latestMtime(...paths, options?)`
 
 Returns the latest modification time as **nanoseconds** since UNIX epoch (as BigInt).
 
 This is the default and canonical form - provides maximum precision for cache invalidation.
 
 ```javascript
-const ns = await latestMtime(["src", "package.json"]);
+const ns = await latestMtime("src", "package.json");
 console.log(ns); // 1728345678123456789n
 ```
 
-### `latestMtimeMs(paths, options?)`
+### `latestMtimeMs(...paths, options?)`
 
 Returns the latest modification time as **milliseconds** since UNIX epoch (as number).
 
 Truncated (not rounded) for consistency.
 
 ```javascript
-const ms = await latestMtimeMs(["src"]);
+const ms = await latestMtimeMs("src");
 console.log(ms); // 1728345678123
 ```
 
-### `latestMtimeRfc3339(paths, options?)`
+### `latestMtimeRfc3339(...paths, options?)`
 
 Returns the latest modification time as an **RFC3339 UTC timestamp** string with nanosecond precision.
 
 ```javascript
-const timestamp = await latestMtimeRfc3339(["."]);
+const timestamp = await latestMtimeRfc3339(".");
 console.log(timestamp); // "2024-10-03T18:07:58.123456789Z"
 ```
 
-### `latestMtimeDate(paths, options?)`
+### `latestMtimeDate(...paths, options?)`
 
 Returns the latest modification time as a **JavaScript Date** object.
 
 Note: Date precision is limited to milliseconds.
 
 ```javascript
-const date = await latestMtimeDate(["src", "tests"]);
+const date = await latestMtimeDate("src", "tests");
 console.log(date.toISOString());
 ```
 
@@ -99,7 +99,7 @@ interface MstampOptions {
 ### Example with Options
 
 ```javascript
-const ns = await latestMtime(["src", "tests"], {
+const ns = await latestMtime("src", "tests", {
   exclude: ["*.tmp", "*.log"],
   gitignore: true,
   threads: 4,
@@ -113,7 +113,7 @@ All functions return Promises that reject with standard JavaScript Error objects
 
 ```javascript
 try {
-  await latestMtime([]);
+  await latestMtime();
 } catch (e) {
   console.error(e.message); // "no paths were checked"
 }
@@ -132,24 +132,24 @@ Common error messages:
 ```javascript
 import { latestMtime } from "mstamp";
 
-const ns = await latestMtime(["src"]);
+const ns = await latestMtime("src");
 console.log(`Latest mtime: ${ns}ns`);
 ```
 
 ### Multiple Paths
 
 ```javascript
-const ns = await latestMtime([
+const ns = await latestMtime(
   "src/**/*.js",
   "tests/**/*.js",
   "package.json"
-]);
+);
 ```
 
 ### With Gitignore Support
 
 ```javascript
-const ns = await latestMtime(["."], {
+const ns = await latestMtime(".", {
   gitignore: true,
   exclude: ["*.tmp"]
 });
@@ -159,7 +159,7 @@ const ns = await latestMtime(["."], {
 
 ```javascript
 try {
-  await latestMtime(["/large/directory"], {
+  await latestMtime("/large/directory", {
     timeoutMs: 5000  // 5 second timeout
   });
 } catch (err) {
@@ -180,7 +180,7 @@ async function getCachedData() {
   const cache = JSON.parse(await readFile(cacheFile, "utf8"));
 
   // Check if source files changed
-  const currentMtime = await latestMtime(["src/**/*.js"]);
+  const currentMtime = await latestMtime("src/**/*.js");
 
   if (currentMtime > BigInt(cache.mtime)) {
     // Cache is stale, regenerate
