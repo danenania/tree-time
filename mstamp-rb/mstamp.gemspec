@@ -31,7 +31,7 @@ Gem::Specification.new do |spec|
   spec.extensions = ["extconf.rb"]
 
   # Runtime dependencies
-  spec.add_dependency "rb_sys", "~> 0.9"
+  spec.add_dependency "rb_sys", "= 0.9.117"
 
   # Development dependencies
   spec.add_development_dependency "rake", "~> 13.0"

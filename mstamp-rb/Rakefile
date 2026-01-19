@@ -10,11 +10,11 @@ RSpec::Core::RakeTask.new(:spec)
 gemspec = Gem::Specification.load("mstamp.gemspec")
 
 # Build the extension named "mstamp" (Init_mstamp, lib/mstamp/mstamp.bundle)
-RbSys::ExtensionTask.new("mstamp", gemspec) do |ext|
-  ext.ext_dir          = "ext/mstamp"    # where extconf.rb lives
-  ext.lib_dir          = "lib/mstamp"    # where mstamp.bundle should be installed
-  ext.cargo_crate_name = "mstamp-rb-native"  # Cargo package name
-  ext.cargo_dir        = "."                 # explicit; defaults to "."
+RbSys::ExtensionTask.new("mstamp-rb-native", gemspec) do |ext|
+  ext.name          = "mstamp"
+  ext.ext_dir       = "ext/mstamp"
+  ext.lib_dir       = "lib/mstamp"
+  ext.config_script = "extconf.rb"  # force the root wrapper
 end
 
 task default: [:compile, :spec]

@@ -35,23 +35,33 @@ module Mstamp
     alias_method :__native_latest_mtime_time, :latest_mtime_time
     alias_method :__native_latest_mtime_rfc3339, :latest_mtime_rfc3339
 
-    def latest_mtime(paths, options = nil)
+    def latest_mtime(*args)
+      paths, options = split_paths_and_options(*args)
       __native_latest_mtime(ensure_paths_array(paths), options)
     end
 
-    def latest_mtime_ms(paths, options = nil)
+    def latest_mtime_ms(*args)
+      paths, options = split_paths_and_options(*args)
       __native_latest_mtime_ms(ensure_paths_array(paths), options)
     end
 
-    def latest_mtime_time(paths, options = nil)
+    def latest_mtime_time(*args)
+      paths, options = split_paths_and_options(*args)
       __native_latest_mtime_time(ensure_paths_array(paths), options)
     end
 
-    def latest_mtime_rfc3339(paths, options = nil)
+    def latest_mtime_rfc3339(*args)
+      paths, options = split_paths_and_options(*args)
       __native_latest_mtime_rfc3339(ensure_paths_array(paths), options)
     end
 
     private
+
+    def split_paths_and_options(*args)
+      options = args.last.is_a?(Hash) ? args.pop : nil
+      paths = args.length == 1 ? args[0] : args
+      [paths, options]
+    end
 
     def ensure_paths_array(paths)
       paths_array = Array(paths)
