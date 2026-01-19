@@ -29,13 +29,13 @@ pip install mstamp
 from mstamp import latest_mtime
 
 # Get latest mtime as nanoseconds (int)
-ns = latest_mtime(["src", "README.md"])
+ns = latest_mtime("src", "README.md")
 print(ns)  # 1728345678123456789
 ```
 
 ## API
 
-### `latest_mtime(paths, options=None)`
+### `latest_mtime(*paths, **options)`
 
 Returns the latest modification time as **nanoseconds** since UNIX epoch (as int).
 
@@ -44,11 +44,11 @@ This is the default and canonical form - provides maximum precision for cache in
 ```python
 from mstamp import latest_mtime
 
-ns = latest_mtime(["src", "README.md"])
+ns = latest_mtime("src", "README.md")
 print(ns)  # 1728345678123456789
 ```
 
-### `latest_mtime_ms(paths, options=None)`
+### `latest_mtime_ms(*paths, **options)`
 
 Returns the latest modification time as **milliseconds** since UNIX epoch (as int).
 
@@ -57,61 +57,57 @@ Truncated (not rounded) for consistency.
 ```python
 from mstamp import latest_mtime_ms
 
-ms = latest_mtime_ms(["src"])
+ms = latest_mtime_ms("src")
 print(ms)  # 1728345678123
 ```
 
-### `latest_mtime_datetime(paths, options=None)`
+### `latest_mtime_datetime(*paths, **options)`
 
 Returns the latest modification time as a **datetime.datetime** object (timezone-aware UTC).
 
 ```python
 from mstamp import latest_mtime_datetime
 
-dt = latest_mtime_datetime(["src", "tests"])
+dt = latest_mtime_datetime("src", "tests")
 print(dt.isoformat())  # 2024-10-03T18:07:58.123456+00:00
 ```
 
-### `latest_mtime_rfc3339(paths, options=None)`
+### `latest_mtime_rfc3339(*paths, **options)`
 
 Returns the latest modification time as an **RFC3339 UTC timestamp** string with nanosecond precision.
 
 ```python
 from mstamp import latest_mtime_rfc3339
 
-timestamp = latest_mtime_rfc3339(["."])
+timestamp = latest_mtime_rfc3339(".")
 print(timestamp)  # "2024-10-03T18:07:58.123456789Z"
 ```
 
 ## Options
 
-All functions accept an optional `options` dict:
+All functions accept optional keyword arguments:
 
-```python
-{
-    "exclude": ["*.tmp", "*.log"],       # Exclude paths matching these glob patterns
-    "include": ["*.py", "*.rs"],         # Include only paths matching these patterns
-    "follow_symlinks": True,             # Follow symbolic links (default: False)
-    "gitignore": True,                   # Respect .gitignore files (default: False)
-    "ignore_hidden": True,               # Ignore hidden files/dotfiles (default: False)
-    "max_depth": 5,                      # Maximum directory depth to traverse
-    "threads": 4,                        # Number of worker threads (auto if omitted)
-    "timeout_ms": 5000,                  # Timeout in milliseconds
-    "cwd": "/project"                    # Working directory for relative paths
-}
-```
+- `exclude` - List of glob patterns to exclude
+- `include` - List of glob patterns to include
+- `follow_symlinks` - Follow symbolic links (default: False)
+- `gitignore` - Respect .gitignore files (default: False)
+- `ignore_hidden` - Ignore hidden files/dotfiles (default: False)
+- `max_depth` - Maximum directory depth to traverse
+- `threads` - Number of worker threads (auto if omitted)
+- `timeout_ms` - Timeout in milliseconds
+- `cwd` - Working directory for relative paths
 
 ### Example with Options
 
 ```python
 from mstamp import latest_mtime
 
-ns = latest_mtime(["src", "tests"], {
-    "exclude": ["*.tmp", "*.log"],
-    "gitignore": True,
-    "threads": 4,
-    "max_depth": 5
-})
+ns = latest_mtime("src", "tests",
+    exclude=["*.tmp", "*.log"],
+    gitignore=True,
+    threads=4,
+    max_depth=5
+)
 ```
 
 ## Error Handling
@@ -122,7 +118,7 @@ All functions raise standard Python exceptions:
 from mstamp import latest_mtime
 
 try:
-    latest_mtime([])
+    latest_mtime()
 except ValueError as e:
     print(e)  # "no paths were checked"
 ```
@@ -139,7 +135,7 @@ Common exceptions:
 ```python
 from mstamp import latest_mtime
 
-ns = latest_mtime(["src"])
+ns = latest_mtime("src")
 print(f"Latest mtime: {ns} ns")
 ```
 
@@ -148,11 +144,11 @@ print(f"Latest mtime: {ns} ns")
 ```python
 from mstamp import latest_mtime
 
-ns = latest_mtime([
+ns = latest_mtime(
     "src/**/*.py",
     "tests/**/*.py",
     "pyproject.toml"
-])
+)
 ```
 
 ### With Gitignore Support
@@ -160,10 +156,10 @@ ns = latest_mtime([
 ```python
 from mstamp import latest_mtime
 
-ns = latest_mtime(["."], {
-    "gitignore": True,
-    "exclude": ["*.tmp"]
-})
+ns = latest_mtime(".",
+    gitignore=True,
+    exclude=["*.tmp"]
+)
 ```
 
 ### Timeout Protection
@@ -172,9 +168,9 @@ ns = latest_mtime(["."], {
 from mstamp import latest_mtime
 
 try:
-    latest_mtime(["/large/directory"], {
-        "timeout_ms": 5000  # 5 second timeout
-    })
+    latest_mtime("/large/directory",
+        timeout_ms=5000  # 5 second timeout
+    )
 except TimeoutError:
     print("Operation timed out!")
 ```
@@ -191,7 +187,7 @@ def get_cached_data():
     cache = json.loads(cache_file.read_text())
 
     # Check if source files changed
-    current_mtime = latest_mtime(["src/**/*.py"])
+    current_mtime = latest_mtime("src/**/*.py")
 
     if current_mtime > int(cache["mtime"]):
         # Cache is stale, regenerate
@@ -210,7 +206,7 @@ def get_cached_data():
 ```python
 from mstamp import latest_mtime_datetime
 
-dt = latest_mtime_datetime(["src"])
+dt = latest_mtime_datetime("src")
 print(f"Last modified: {dt.strftime('%Y-%m-%d %H:%M:%S %Z')}")
 ```
 
@@ -225,19 +221,19 @@ from mstamp import (
 )
 
 # Nanosecond precision (default)
-ns = latest_mtime(["src"])
+ns = latest_mtime("src")
 print(f"Nanoseconds: {ns}")
 
 # Milliseconds
-ms = latest_mtime_ms(["src"])
+ms = latest_mtime_ms("src")
 print(f"Milliseconds: {ms}")
 
 # Python datetime
-dt = latest_mtime_datetime(["src"])
+dt = latest_mtime_datetime("src")
 print(f"Datetime: {dt.isoformat()}")
 
 # RFC3339 string
-rfc = latest_mtime_rfc3339(["src"])
+rfc = latest_mtime_rfc3339("src")
 print(f"RFC3339: {rfc}")
 ```
 
@@ -267,29 +263,27 @@ mstamp is built with Rust and uses parallel directory traversal for maximum perf
 
 ## Type Hints
 
+Full type stubs are included for type checkers like mypy:
+
 ```python
-from typing import Optional, Dict, Any, List
 from datetime import datetime
 
 def latest_mtime(
-    paths: List[str],
-    options: Optional[Dict[str, Any]] = None
+    *paths: str,
+    exclude: list[str] | None = None,
+    include: list[str] | None = None,
+    follow_symlinks: bool = False,
+    gitignore: bool = False,
+    ignore_hidden: bool = False,
+    max_depth: int | None = None,
+    threads: int | None = None,
+    timeout_ms: int | None = None,
+    cwd: str | None = None,
 ) -> int: ...
 
-def latest_mtime_ms(
-    paths: List[str],
-    options: Optional[Dict[str, Any]] = None
-) -> int: ...
-
-def latest_mtime_datetime(
-    paths: List[str],
-    options: Optional[Dict[str, Any]] = None
-) -> datetime: ...
-
-def latest_mtime_rfc3339(
-    paths: List[str],
-    options: Optional[Dict[str, Any]] = None
-) -> str: ...
+def latest_mtime_ms(*paths: str, **options) -> int: ...
+def latest_mtime_datetime(*paths: str, **options) -> datetime: ...
+def latest_mtime_rfc3339(*paths: str, **options) -> str: ...
 ```
 
 ## License

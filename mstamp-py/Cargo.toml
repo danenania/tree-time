@@ -1,14 +1,14 @@
 [package]
 name = "mstamp-py"
 version = "0.1.0"
-edition = "2024"
+edition = "2021"
 
 [lib]
 name = "mstamp"
 crate-type = ["cdylib"]
 
 [dependencies]
-mstamp-core = { path = "../mstamp-core" }
+mstamp-core = { path = "../mstamp-core", package = "mstamp" }
 pyo3 = { version = "0.22", features = ["extension-module", "chrono"] }
 chrono = "0.4"
 

@@ -23,15 +23,15 @@ def temp_files(tmp_path):
 
 def test_latest_mtime_returns_int(temp_files):
     """Test that latest_mtime returns an integer"""
-    result = mstamp.latest_mtime([temp_files["file1"]])
+    result = mstamp.latest_mtime(temp_files["file1"])
     assert isinstance(result, int)
     assert result > 0
 
 
 def test_latest_mtime_ms_matches_floor_division(temp_files):
     """Test that latest_mtime_ms matches floor division of ns"""
-    ns = mstamp.latest_mtime([temp_files["file1"]])
-    ms = mstamp.latest_mtime_ms([temp_files["file1"]])
+    ns = mstamp.latest_mtime(temp_files["file1"])
+    ms = mstamp.latest_mtime_ms(temp_files["file1"])
 
     expected_ms = ns // 1_000_000
     assert ms == expected_ms
@@ -39,7 +39,7 @@ def test_latest_mtime_ms_matches_floor_division(temp_files):
 
 def test_latest_mtime_datetime_yields_utc_datetime(temp_files):
     """Test that latest_mtime_datetime returns a UTC datetime"""
-    dt = mstamp.latest_mtime_datetime([temp_files["file1"]])
+    dt = mstamp.latest_mtime_datetime(temp_files["file1"])
 
     assert isinstance(dt, datetime)
     assert dt.tzinfo is not None
@@ -49,8 +49,8 @@ def test_latest_mtime_datetime_yields_utc_datetime(temp_files):
 
 def test_latest_mtime_datetime_matches_ms(temp_files):
     """Test that datetime timestamp matches milliseconds value"""
-    ms = mstamp.latest_mtime_ms([temp_files["file1"]])
-    dt = mstamp.latest_mtime_datetime([temp_files["file1"]])
+    ms = mstamp.latest_mtime_ms(temp_files["file1"])
+    dt = mstamp.latest_mtime_datetime(temp_files["file1"])
 
     # Convert datetime to milliseconds
     dt_ms = int(dt.timestamp() * 1000)
@@ -59,7 +59,7 @@ def test_latest_mtime_datetime_matches_ms(temp_files):
 
 def test_latest_mtime_rfc3339_format(temp_files):
     """Test that RFC3339 string has correct format"""
-    rfc3339 = mstamp.latest_mtime_rfc3339([temp_files["file1"]])
+    rfc3339 = mstamp.latest_mtime_rfc3339(temp_files["file1"])
 
     # Check format: YYYY-MM-DDTHH:MM:SS.nnnnnnnnnZ
     assert isinstance(rfc3339, str)
@@ -77,8 +77,8 @@ def test_latest_mtime_rfc3339_format(temp_files):
 
 def test_latest_mtime_rfc3339_parses_to_same_instant(temp_files):
     """Test that RFC3339 round-trips to same instant"""
-    rfc3339 = mstamp.latest_mtime_rfc3339([temp_files["file1"]])
-    dt = mstamp.latest_mtime_datetime([temp_files["file1"]])
+    rfc3339 = mstamp.latest_mtime_rfc3339(temp_files["file1"])
+    dt = mstamp.latest_mtime_datetime(temp_files["file1"])
 
     # Parse RFC3339 string
     parsed_dt = datetime.fromisoformat(rfc3339.replace('Z', '+00:00'))
@@ -90,7 +90,7 @@ def test_latest_mtime_rfc3339_parses_to_same_instant(temp_files):
 def test_invalid_glob_raises_value_error(temp_files):
     """Test that invalid glob raises ValueError"""
     with pytest.raises(ValueError) as exc_info:
-        mstamp.latest_mtime([temp_files["dir"]], {"include": ["[invalid"]})
+        mstamp.latest_mtime(temp_files["dir"], include=["[invalid"])
 
     # Check error message mentions glob or pattern
     error_msg = str(exc_info.value).lower()
@@ -100,7 +100,7 @@ def test_invalid_glob_raises_value_error(temp_files):
 def test_empty_paths_raises_value_error():
     """Test that empty paths array raises ValueError"""
     with pytest.raises(ValueError) as exc_info:
-        mstamp.latest_mtime([])
+        mstamp.latest_mtime()
 
     # Check error message mentions paths or checked
     error_msg = str(exc_info.value).lower()
@@ -112,7 +112,7 @@ def test_timeout_raises_timeout_error(temp_files):
     # Note: This test may or may not trigger timeout depending on machine speed
     try:
         # Use a very small timeout - may or may not trigger
-        result = mstamp.latest_mtime([temp_files["dir"]], {"timeout_ms": 1})
+        result = mstamp.latest_mtime(temp_files["dir"], timeout_ms=1)
         # If it succeeds, verify it's valid
         assert isinstance(result, int)
         assert result > 0
@@ -123,7 +123,7 @@ def test_timeout_raises_timeout_error(temp_files):
 
 def test_works_with_multiple_paths(temp_files):
     """Test that multiple paths work correctly"""
-    result = mstamp.latest_mtime([temp_files["file1"], temp_files["file2"]])
+    result = mstamp.latest_mtime(temp_files["file1"], temp_files["file2"])
     assert isinstance(result, int)
     assert result > 0
 
@@ -131,12 +131,10 @@ def test_works_with_multiple_paths(temp_files):
 def test_works_with_options(temp_files):
     """Test that options are accepted and work"""
     result = mstamp.latest_mtime(
-        [temp_files["dir"]],
-        {
-            "exclude": ["*.tmp"],
-            "gitignore": True,
-            "threads": 2,
-        }
+        temp_files["dir"],
+        exclude=["*.tmp"],
+        gitignore=True,
+        threads=2,
     )
     assert isinstance(result, int)
     assert result > 0
@@ -144,10 +142,10 @@ def test_works_with_options(temp_files):
 
 def test_all_formats_return_consistent_timestamps(temp_files):
     """Test that all format variants return consistent timestamps"""
-    ns = mstamp.latest_mtime([temp_files["file1"]])
-    ms = mstamp.latest_mtime_ms([temp_files["file1"]])
-    rfc3339 = mstamp.latest_mtime_rfc3339([temp_files["file1"]])
-    dt = mstamp.latest_mtime_datetime([temp_files["file1"]])
+    ns = mstamp.latest_mtime(temp_files["file1"])
+    ms = mstamp.latest_mtime_ms(temp_files["file1"])
+    rfc3339 = mstamp.latest_mtime_rfc3339(temp_files["file1"])
+    dt = mstamp.latest_mtime_datetime(temp_files["file1"])
 
     # Verify all represent the same instant (within ms precision)
     ns_as_ms = ns // 1_000_000
@@ -170,8 +168,8 @@ def test_exclude_option_filters_files(tmp_path):
 
     # Get mtime excluding .tmp and .log files
     result = mstamp.latest_mtime(
-        [str(tmp_path)],
-        {"exclude": ["*.tmp", "*.log"]}
+        str(tmp_path),
+        exclude=["*.tmp", "*.log"]
     )
 
     assert isinstance(result, int)
@@ -188,8 +186,8 @@ def test_include_option_filters_files(tmp_path):
 
     # Get mtime including only .py files
     result = mstamp.latest_mtime(
-        [str(tmp_path)],
-        {"include": ["*.py"]}
+        str(tmp_path),
+        include=["*.py"]
     )
 
     assert isinstance(result, int)
@@ -206,8 +204,8 @@ def test_max_depth_option(tmp_path):
 
     # Get mtime with max_depth=1 (should not reach deep.txt)
     result = mstamp.latest_mtime(
-        [str(tmp_path)],
-        {"max_depth": 1}
+        str(tmp_path),
+        max_depth=1
     )
 
     assert isinstance(result, int)
@@ -221,8 +219,8 @@ def test_follow_symlinks_option(tmp_path):
 
     # Test with follow_symlinks option (may not have effect without actual symlinks)
     result = mstamp.latest_mtime(
-        [str(tmp_path)],
-        {"follow_symlinks": True}
+        str(tmp_path),
+        follow_symlinks=True
     )
 
     assert isinstance(result, int)
@@ -239,8 +237,8 @@ def test_ignore_hidden_option(tmp_path):
 
     # Test with ignore_hidden option
     result = mstamp.latest_mtime(
-        [str(tmp_path)],
-        {"ignore_hidden": True}
+        str(tmp_path),
+        ignore_hidden=True
     )
 
     assert isinstance(result, int)
@@ -254,8 +252,8 @@ def test_cwd_option(tmp_path):
 
     # Use relative path with cwd
     result = mstamp.latest_mtime(
-        ["test.txt"],
-        {"cwd": str(tmp_path)}
+        "test.txt",
+        cwd=str(tmp_path)
     )
 
     assert isinstance(result, int)

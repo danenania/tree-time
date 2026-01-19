@@ -99,8 +99,8 @@ fn convert_error(err: mstamp_core::Error) -> PyErr {
 /// Returns the latest modification time as nanoseconds since UNIX epoch (as int)
 ///
 /// Args:
-///     paths: List of file/directory paths to check
-///     options: Optional dictionary with configuration options
+///     *paths: Variable number of file/directory paths to check
+///     **options: Optional keyword arguments for configuration
 ///
 /// Returns:
 ///     int: Nanoseconds since UNIX epoch
@@ -112,15 +112,18 @@ fn convert_error(err: mstamp_core::Error) -> PyErr {
 ///
 /// Example:
 ///     >>> import mstamp
-///     >>> ns = mstamp.latest_mtime(["src", "README.md"])
+///     >>> ns = mstamp.latest_mtime("src", "README.md")
 ///     >>> print(f"Latest mtime: {ns} ns")
 #[pyfunction]
-#[pyo3(signature = (paths, options=None))]
-fn latest_mtime(paths: Vec<String>, options: Option<&Bound<'_, PyDict>>) -> PyResult<u128> {
+#[pyo3(signature = (*paths, **options))]
+fn latest_mtime(py: Python<'_>, paths: Vec<String>, options: Option<&Bound<'_, PyDict>>) -> PyResult<u128> {
     let opts = parse_options(options)?;
 
-    let system_time = mstamp_core::latest_mtime(&paths, &opts)
-        .map_err(convert_error)?;
+    // Release GIL during filesystem traversal so other Python threads can run
+    let system_time = py.allow_threads(|| {
+        mstamp_core::latest_mtime(&paths, &opts)
+    })
+    .map_err(convert_error)?;
 
     let nanos = system_time
         .duration_since(UNIX_EPOCH)
@@ -133,8 +136,8 @@ fn latest_mtime(paths: Vec<String>, options: Option<&Bound<'_, PyDict>>) -> PyRe
 /// Returns the latest modification time as milliseconds since UNIX epoch (as int)
 ///
 /// Args:
-///     paths: List of file/directory paths to check
-///     options: Optional dictionary with configuration options
+///     *paths: Variable number of file/directory paths to check
+///     **options: Optional keyword arguments for configuration
 ///
 /// Returns:
 ///     int: Milliseconds since UNIX epoch (floor division of nanoseconds)
@@ -146,15 +149,18 @@ fn latest_mtime(paths: Vec<String>, options: Option<&Bound<'_, PyDict>>) -> PyRe
 ///
 /// Example:
 ///     >>> import mstamp
-///     >>> ms = mstamp.latest_mtime_ms(["src"])
+///     >>> ms = mstamp.latest_mtime_ms("src")
 ///     >>> print(ms)
 #[pyfunction]
-#[pyo3(signature = (paths, options=None))]
-fn latest_mtime_ms(paths: Vec<String>, options: Option<&Bound<'_, PyDict>>) -> PyResult<u64> {
+#[pyo3(signature = (*paths, **options))]
+fn latest_mtime_ms(py: Python<'_>, paths: Vec<String>, options: Option<&Bound<'_, PyDict>>) -> PyResult<u64> {
     let opts = parse_options(options)?;
 
-    let system_time = mstamp_core::latest_mtime(&paths, &opts)
-        .map_err(convert_error)?;
+    // Release GIL during filesystem traversal so other Python threads can run
+    let system_time = py.allow_threads(|| {
+        mstamp_core::latest_mtime(&paths, &opts)
+    })
+    .map_err(convert_error)?;
 
     let nanos = system_time
         .duration_since(UNIX_EPOCH)
@@ -170,8 +176,8 @@ fn latest_mtime_ms(paths: Vec<String>, options: Option<&Bound<'_, PyDict>>) -> P
 /// Returns the latest modification time as a UTC datetime object
 ///
 /// Args:
-///     paths: List of file/directory paths to check
-///     options: Optional dictionary with configuration options
+///     *paths: Variable number of file/directory paths to check
+///     **options: Optional keyword arguments for configuration
 ///
 /// Returns:
 ///     datetime.datetime: Timezone-aware UTC datetime object
@@ -183,15 +189,18 @@ fn latest_mtime_ms(paths: Vec<String>, options: Option<&Bound<'_, PyDict>>) -> P
 ///
 /// Example:
 ///     >>> import mstamp
-///     >>> dt = mstamp.latest_mtime_datetime(["src"])
+///     >>> dt = mstamp.latest_mtime_datetime("src")
 ///     >>> print(dt.isoformat())
 #[pyfunction]
-#[pyo3(signature = (paths, options=None))]
+#[pyo3(signature = (*paths, **options))]
 fn latest_mtime_datetime(py: Python<'_>, paths: Vec<String>, options: Option<&Bound<'_, PyDict>>) -> PyResult<PyObject> {
     let opts = parse_options(options)?;
 
-    let system_time = mstamp_core::latest_mtime(&paths, &opts)
-        .map_err(convert_error)?;
+    // Release GIL during filesystem traversal so other Python threads can run
+    let system_time = py.allow_threads(|| {
+        mstamp_core::latest_mtime(&paths, &opts)
+    })
+    .map_err(convert_error)?;
 
     let nanos = system_time
         .duration_since(UNIX_EPOCH)
@@ -212,8 +221,8 @@ fn latest_mtime_datetime(py: Python<'_>, paths: Vec<String>, options: Option<&Bo
 /// Returns the latest modification time as an RFC3339 UTC timestamp string
 ///
 /// Args:
-///     paths: List of file/directory paths to check
-///     options: Optional dictionary with configuration options
+///     *paths: Variable number of file/directory paths to check
+///     **options: Optional keyword arguments for configuration
 ///
 /// Returns:
 ///     str: RFC3339 timestamp string with nanosecond precision and Z suffix
@@ -225,15 +234,18 @@ fn latest_mtime_datetime(py: Python<'_>, paths: Vec<String>, options: Option<&Bo
 ///
 /// Example:
 ///     >>> import mstamp
-///     >>> ts = mstamp.latest_mtime_rfc3339(["."])
+///     >>> ts = mstamp.latest_mtime_rfc3339(".")
 ///     >>> print(ts)  # "2024-10-03T18:07:58.123456789Z"
 #[pyfunction]
-#[pyo3(signature = (paths, options=None))]
-fn latest_mtime_rfc3339(paths: Vec<String>, options: Option<&Bound<'_, PyDict>>) -> PyResult<String> {
+#[pyo3(signature = (*paths, **options))]
+fn latest_mtime_rfc3339(py: Python<'_>, paths: Vec<String>, options: Option<&Bound<'_, PyDict>>) -> PyResult<String> {
     let opts = parse_options(options)?;
 
-    let system_time = mstamp_core::latest_mtime(&paths, &opts)
-        .map_err(convert_error)?;
+    // Release GIL during filesystem traversal so other Python threads can run
+    let system_time = py.allow_threads(|| {
+        mstamp_core::latest_mtime(&paths, &opts)
+    })
+    .map_err(convert_error)?;
 
     let nanos = system_time
         .duration_since(UNIX_EPOCH)
