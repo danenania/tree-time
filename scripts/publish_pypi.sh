@@ -35,7 +35,7 @@ maturin build --release
 
 echo ""
 echo "--- Running twine check on built wheel"
-WHEEL=$(ls -t "$REPO_ROOT/target/wheels"/*.whl | head -1)
+WHEEL=$(ls -t "target/wheels"/*.whl | head -1)
 twine check "$WHEEL"
 
 echo ""
