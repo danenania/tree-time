@@ -8,7 +8,7 @@ set -euo pipefail
 
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"
-GEM_DIR="$REPO_ROOT/mstamp-rb"
+GEM_DIR="$REPO_ROOT/tree-time-rb"
 
 cd "$GEM_DIR"
 
@@ -31,5 +31,5 @@ ls -lh pkg/*.gem
 
 echo ""
 echo "To test:"
-echo "  gem install pkg/mstamp-*.gem"
-echo "  ruby -r mstamp -e 'puts Mstamp::VERSION'"
+echo "  gem install pkg/tree-time-*.gem"
+echo "  ruby -r tree_time -e 'puts TreeTime::VERSION'"

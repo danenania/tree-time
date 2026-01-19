@@ -266,7 +266,7 @@ jobs:
 
           gh release create "${{ needs.plan.outputs.tag }}" --target "$RELEASE_COMMIT" $PRERELEASE_FLAG --title "$ANNOUNCEMENT_TITLE" --notes-file "$RUNNER_TEMP/notes.txt" artifacts/*
 
-  # Publish mstamp-core to crates.io
+  # Publish tree-time-core to crates.io
   publish-crates:
     needs:
       - plan
@@ -284,7 +284,7 @@ jobs:
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
         run: |
-          cd mstamp-core
+          cd tree-time-core
           cargo publish --token "${CARGO_REGISTRY_TOKEN}"
 
   # Build Node.js prebuilt binaries for all platforms
@@ -321,7 +321,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Build native module
-        working-directory: mstamp-node
+        working-directory: tree-time-node
         run: |
           npm install
           npm run build
@@ -330,7 +330,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: node-prebuild-${{ matrix.target }}
-          path: mstamp-node/*.node
+          path: tree-time-node/*.node
 
   # Build Linux aarch64 separately (cross-compilation)
   build-node-prebuilds-linux-aarch64:
@@ -358,7 +358,7 @@ jobs:
           sudo apt-get install -y gcc-aarch64-linux-gnu
 
       - name: Build aarch64 Linux binary
-        working-directory: mstamp-node
+        working-directory: tree-time-node
         env:
           CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
         run: |
@@ -369,7 +369,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: node-prebuild-aarch64-unknown-linux-gnu
-          path: mstamp-node/*.node
+          path: tree-time-node/*.node
 
   # Publish npm package with all prebuilt binaries
   publish-npm:
@@ -391,18 +391,18 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           pattern: node-prebuild-*
-          path: mstamp-node/
+          path: tree-time-node/
           merge-multiple: true
 
       - name: List prebuilt binaries
         run: |
           echo "Prebuilt binaries:"
-          ls -lh mstamp-node/*.node || echo "No .node files found"
+          ls -lh tree-time-node/*.node || echo "No .node files found"
 
       - name: Publish to npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        working-directory: mstamp-node
+        working-directory: tree-time-node
         run: |
           npm install --ignore-scripts
           npm publish
@@ -434,13 +434,13 @@ jobs:
           args: --release --out dist --find-interpreter
           sccache: 'true'
           manylinux: auto
-          working-directory: mstamp-py
+          working-directory: tree-time-py
 
       - name: Upload wheels
         uses: actions/upload-artifact@v4
         with:
           name: wheels-${{ matrix.os }}-${{ matrix.python-version }}
-          path: mstamp-py/dist/*.whl
+          path: tree-time-py/dist/*.whl
 
   # Build Linux aarch64 wheels separately (cross-compilation)
   build-python-wheels-linux-aarch64:
@@ -468,13 +468,13 @@ jobs:
           args: --release --out dist --find-interpreter
           sccache: 'true'
           manylinux: auto
-          working-directory: mstamp-py
+          working-directory: tree-time-py
 
       - name: Upload wheels
         uses: actions/upload-artifact@v4
         with:
           name: wheels-linux-aarch64-${{ matrix.python-version }}
-          path: mstamp-py/dist/*.whl
+          path: tree-time-py/dist/*.whl
 
   # Publish all Python wheels to PyPI
   publish-pypi:
@@ -518,7 +518,7 @@ jobs:
           bundler-cache: false
 
       - name: Build Linux native gems via rake-compiler-dock
-        working-directory: mstamp-rb
+        working-directory: tree-time-rb
         run: |
           # Install dependencies on host for Gemfile resolution
           bundle install
@@ -537,7 +537,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ruby-gems-linux
-          path: mstamp-rb/pkg/*.gem
+          path: tree-time-rb/pkg/*.gem
 
   # Build Ruby native gems for macOS (native builds)
   build-ruby-gems-macos:
@@ -563,7 +563,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Build native gem
-        working-directory: mstamp-rb
+        working-directory: tree-time-rb
         run: |
           bundle install
           rake clean
@@ -573,7 +573,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ruby-gems-${{ matrix.os }}
-          path: mstamp-rb/pkg/*.gem
+          path: tree-time-rb/pkg/*.gem
 
   # Publish all Ruby gems to RubyGems
   publish-rubygems:

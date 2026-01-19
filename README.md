@@ -1,19 +1,19 @@
-# mstamp
+# tree-time
 
 **Fast, cross-language file-tree timestamp aggregation — powered by Rust.**
 
-[![Crates.io](https://img.shields.io/crates/v/mstamp?label=crates.io)](https://crates.io/crates/mstamp)
-[![npm](https://img.shields.io/npm/v/mstamp?label=npm)](https://www.npmjs.com/package/mstamp)
-[![PyPI](https://img.shields.io/pypi/v/mstamp?label=PyPI)](https://pypi.org/project/mstamp/)
-[![Gem](https://img.shields.io/gem/v/mstamp?label=gem)](https://rubygems.org/gems/mstamp)
+[![Crates.io](https://img.shields.io/crates/v/tree-time?label=crates.io)](https://crates.io/crates/tree-time)
+[![npm](https://img.shields.io/npm/v/tree-time?label=npm)](https://www.npmjs.com/package/tree-time)
+[![PyPI](https://img.shields.io/pypi/v/tree-time?label=PyPI)](https://pypi.org/project/tree-time/)
+[![Gem](https://img.shields.io/gem/v/tree-time?label=gem)](https://rubygems.org/gems/tree-time)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/danenania/mstamp/actions/workflows/ci.yml/badge.svg)](https://github.com/danenania/mstamp/actions/workflows/ci.yml)
+[![CI](https://github.com/danenania/tree-time/actions/workflows/ci.yml/badge.svg)](https://github.com/danenania/tree-time/actions/workflows/ci.yml)
 
 ## Overview
 
 Knowing when files last changed is critical for cache invalidation, incremental builds, and content freshness checks. But scanning large directory trees for the latest modification time can be slow and error-prone.
 
-**mstamp** solves this with a unified Rust core that provides blazing-fast parallel traversal, wrapped in idiomatic SDKs for Node.js, Python, Ruby, and a simple CLI. One algorithm, consistent behavior, maximum performance across all your tools.
+**tree-time** solves this with a unified Rust core that provides blazing-fast parallel traversal, wrapped in idiomatic SDKs for Node.js, Python, Ruby, and a simple CLI. One algorithm, consistent behavior, maximum performance across all your tools.
 
 ## Quickstart
 
@@ -21,41 +21,42 @@ Choose your path:
 
 | Platform | Installation |
 |----------|--------------|
-| **CLI** | `curl -LsSf https://raw.githubusercontent.com/danenania/mstamp/main/scripts/install.sh \| sh` |
-| **Rust** | `cargo add mstamp` |
-| **Node.js** | `npm install mstamp` |
-| **Python** | `pip install mstamp` |
-| **Ruby** | `gem install mstamp` |
+| **CLI** | `curl -LsSf https://raw.githubusercontent.com/danenania/tree-time/main/scripts/install.sh \| sh` |
+| **Rust** | `cargo add tree-time` |
+| **Node.js** | `npm install tree-time` |
+| **Python** | `pip install tree-time` |
+| **Ruby** | `gem install tree-time` |
 
 Get the latest modification time for a directory:
 
 ```bash
 # CLI
-mstamp src
+tree-time src
+# or: tt src
 ```
 
 ```rust
 // Rust
-use mstamp::{latest_mtime, Options};
+use tree_time::{latest_mtime, Options};
 latest_mtime(&["src"], &Options::default())?;
 ```
 
 ```javascript
 // Node.js
-import { latestMtime } from "mstamp";
+import { latestMtime } from "tree-time";
 await latestMtime("src");
 ```
 
 ```python
 # Python
-from mstamp import latest_mtime
+from tree_time import latest_mtime
 latest_mtime("src")
 ```
 
 ```ruby
 # Ruby
-require "mstamp"
-Mstamp.latest_mtime("src")
+require "tree_time"
+TreeTime.latest_mtime("src")
 ```
 
 ## Key Features
@@ -78,11 +79,11 @@ Mstamp.latest_mtime("src")
 
 | Platform | Description | Documentation |
 |----------|-------------|---------------|
-| **CLI** | Command-line interface (`mstamp-cli`) | [README](mstamp-cli/README.md) |
-| **Rust** | Core library (`mstamp` crate) | [README](mstamp-core/README.md) · [docs.rs](https://docs.rs/mstamp) |
-| **Node.js** | JavaScript/TypeScript bindings (`mstamp` on npm) | [README](mstamp-node/README.md) |
-| **Python** | Python bindings (`mstamp` on PyPI) | [README](mstamp-py/README.md) |
-| **Ruby** | Ruby gem (`mstamp` on RubyGems) | [README](mstamp-rb/README.md) |
+| **CLI** | Command-line interface (`tree-time-cli`) | [README](tree-time-cli/README.md) |
+| **Rust** | Core library (`tree-time` crate) | [README](tree-time-core/README.md) · [docs.rs](https://docs.rs/tree-time) |
+| **Node.js** | JavaScript/TypeScript bindings (`tree-time` on npm) | [README](tree-time-node/README.md) |
+| **Python** | Python bindings (`tree-time` on PyPI) | [README](tree-time-py/README.md) |
+| **Ruby** | Ruby gem (`tree-time` on RubyGems) | [README](tree-time-rb/README.md) |
 
 ## Example Use Cases
 
@@ -109,7 +110,7 @@ See [CLAUDE.md](CLAUDE.md) for development guidelines and process documentation.
 
 ## Contributing
 
-Bug reports and pull requests welcome at [github.com/danenania/mstamp](https://github.com/danenania/mstamp).
+Bug reports and pull requests welcome at [github.com/danenania/tree-time](https://github.com/danenania/tree-time).
 
 ## Security
 

@@ -162,13 +162,13 @@ jobs:
           args: --release --out dist --find-interpreter
           sccache: 'true'
           manylinux: auto
-          working-directory: mstamp-py
+          working-directory: tree-time-py
 
       - name: Upload wheels
         uses: actions/upload-artifact@v4
         with:
           name: wheels-${{ matrix.os }}-${{ matrix.python-version }}
-          path: mstamp-py/dist/*.whl
+          path: tree-time-py/dist/*.whl
 
   # Build Linux aarch64 wheels separately (cross-compilation)
   build-python-wheels-linux-aarch64:
@@ -194,13 +194,13 @@ jobs:
           args: --release --out dist --find-interpreter
           sccache: 'true'
           manylinux: auto
-          working-directory: mstamp-py
+          working-directory: tree-time-py
 
       - name: Upload wheels
         uses: actions/upload-artifact@v4
         with:
           name: wheels-linux-aarch64-${{ matrix.python-version }}
-          path: mstamp-py/dist/*.whl
+          path: tree-time-py/dist/*.whl
 
   # Test Python wheels on native platforms
   test-python-wheels:
@@ -231,16 +231,16 @@ jobs:
         run: |
           # Find and install platform-appropriate wheel
           if [ "$(uname -s)" = "Linux" ]; then
-            WHEEL=$(ls dist/mstamp-*-manylinux*.whl | grep -E "x86_64|aarch64" | head -1)
+            WHEEL=$(ls dist/tree-time-*-manylinux*.whl | grep -E "x86_64|aarch64" | head -1)
           else
-            WHEEL=$(ls dist/mstamp-*-macosx*.whl | head -1)
+            WHEEL=$(ls dist/tree-time-*-macosx*.whl | head -1)
           fi
           echo "Installing: $WHEEL"
           pip install "$WHEEL"
 
       - name: Test import
         run: |
-          python -c "import mstamp; print(f'✅ mstamp version: {mstamp.__version__}')"
+          python -c "import tree_time; print(f'✅ tree-time version: {tree_time.__version__}')"
           echo "✅ Python wheel smoke test passed on ${{ matrix.os }}"
 
   # Build Ruby native gems for Linux (via Docker)
@@ -261,7 +261,7 @@ jobs:
 
       - name: Build native gem via rake-compiler-dock
         run: |
-          cd mstamp-rb
+          cd tree-time-rb
           mkdir -p pkg
 
           # Determine Docker image based on platform
@@ -281,7 +281,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ruby-gem-${{ matrix.platform }}
-          path: mstamp-rb/pkg/*.gem
+          path: tree-time-rb/pkg/*.gem
 
   # Build Ruby native gems for macOS (native builds)
   build-ruby-gems-macos:
@@ -304,13 +304,13 @@ jobs:
         with:
           ruby-version: '3.2'
           bundler-cache: true
-          working-directory: mstamp-rb
+          working-directory: tree-time-rb
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
       - name: Build native gem
-        working-directory: mstamp-rb
+        working-directory: tree-time-rb
         run: |
           bundle install
           bundle exec rake clean
@@ -320,7 +320,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ruby-gem-${{ matrix.platform }}
-          path: mstamp-rb/pkg/*.gem
+          path: tree-time-rb/pkg/*.gem
 
   # Test Ruby gems on native platforms
   test-ruby-gems:
@@ -350,16 +350,16 @@ jobs:
         run: |
           # Find and install platform-appropriate gem
           if [ "$(uname -s)" = "Linux" ]; then
-            GEM=$(ls gems/mstamp-*-x86_64-linux.gem | head -1)
+            GEM=$(ls gems/tree-time-*-x86_64-linux.gem | head -1)
           else
-            GEM=$(ls gems/mstamp-*-arm64-darwin.gem gems/mstamp-*-x86_64-darwin.gem 2>/dev/null | head -1)
+            GEM=$(ls gems/tree-time-*-arm64-darwin.gem gems/tree-time-*-x86_64-darwin.gem 2>/dev/null | head -1)
           fi
           echo "Installing: $GEM"
           gem install "$GEM"
 
       - name: Test require
         run: |
-          ruby -r mstamp -e 'puts "✅ mstamp version: #{Mstamp::VERSION}"'
+          ruby -r tree_time -e 'puts "✅ tree-time version: #{TreeTime::VERSION}"'
           echo "✅ Ruby gem smoke test passed on ${{ matrix.os }}"
 
   # Build Node.js prebuilt binaries for all platforms
@@ -391,7 +391,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Build native module
-        working-directory: mstamp-node
+        working-directory: tree-time-node
         run: |
           npm install
           npm run build
@@ -400,7 +400,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: node-prebuild-${{ matrix.target }}
-          path: mstamp-node/*.node
+          path: tree-time-node/*.node
 
   # Build Linux aarch64 separately (cross-compilation)
   build-node-prebuilds-linux-aarch64:
@@ -426,7 +426,7 @@ jobs:
           sudo apt-get install -y gcc-aarch64-linux-gnu
 
       - name: Build aarch64 Linux binary
-        working-directory: mstamp-node
+        working-directory: tree-time-node
         env:
           CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
         run: |
@@ -437,7 +437,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: node-prebuild-aarch64-unknown-linux-gnu
-          path: mstamp-node/*.node
+          path: tree-time-node/*.node
 
   # Test Node.js packages on native platforms
   test-node-packages:
@@ -460,19 +460,19 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           pattern: node-prebuild-*
-          path: mstamp-node/
+          path: tree-time-node/
           merge-multiple: true
 
       - name: Install package
-        working-directory: mstamp-node
+        working-directory: tree-time-node
         run: |
           npm install --ignore-scripts
 
       - name: Test require
-        working-directory: mstamp-node
+        working-directory: tree-time-node
         shell: bash
         run: |
-          node -e "const mstamp = require('.'); console.log('✅ mstamp loaded successfully');"
+          node -e "const treeTime = require('.'); console.log('✅ tree-time loaded successfully');"
           echo "✅ Node.js package smoke test passed on ${{ matrix.os }}"
 
   # Unified smoke test: Install and test ALL language bindings together
@@ -531,9 +531,9 @@ jobs:
         shell: bash
         run: |
           if [ "$(uname -s)" = "Linux" ]; then
-            WHEEL=$(ls wheels/mstamp-*-manylinux*.whl | grep -E "x86_64|aarch64" | head -1)
+            WHEEL=$(ls wheels/tree-time-*-manylinux*.whl | grep -E "x86_64|aarch64" | head -1)
           else
-            WHEEL=$(ls wheels/mstamp-*-macosx*.whl | head -1)
+            WHEEL=$(ls wheels/tree-time-*-macosx*.whl | head -1)
           fi
           echo "Installing Python wheel: $WHEEL"
           pip install "$WHEEL"
@@ -542,9 +542,9 @@ jobs:
         shell: bash
         run: |
           if [ "$(uname -s)" = "Linux" ]; then
-            GEM=$(ls gems/mstamp-*-x86_64-linux.gem | head -1)
+            GEM=$(ls gems/tree-time-*-x86_64-linux.gem | head -1)
           else
-            GEM=$(ls gems/mstamp-*-arm64-darwin.gem gems/mstamp-*-x86_64-darwin.gem 2>/dev/null | head -1)
+            GEM=$(ls gems/tree-time-*-arm64-darwin.gem gems/tree-time-*-x86_64-darwin.gem 2>/dev/null | head -1)
           fi
           echo "Installing Ruby gem: $GEM"
           gem install "$GEM"
@@ -552,23 +552,23 @@ jobs:
       - name: Install Node.js package
         shell: bash
         run: |
-          cd mstamp-node
+          cd tree-time-node
           cp ../node-prebuilds/*.node . || true
           npm install --ignore-scripts
 
       # Test all three languages
       - name: Test Python import
         run: |
-          python -c "import mstamp; print(f'Python: mstamp version {mstamp.__version__}')"
+          python -c "import tree_time; print(f'Python: tree-time version {tree_time.__version__}')"
 
       - name: Test Ruby require
         run: |
-          ruby -r mstamp -e 'puts "Ruby: mstamp version #{Mstamp::VERSION}"'
+          ruby -r tree_time -e 'puts "Ruby: tree-time version #{TreeTime::VERSION}"'
 
       - name: Test Node.js require
-        working-directory: mstamp-node
+        working-directory: tree-time-node
         run: |
-          node -e "const mstamp = require('.'); console.log('Node.js: mstamp loaded successfully');"
+          node -e "const treeTime = require('.'); console.log('Node.js: tree-time loaded successfully');"
 
       # Create summary
       - name: Create test summary
@@ -581,9 +581,9 @@ jobs:
           Platform: ${{ matrix.os }}
           Date: $(date -u +"%Y-%m-%d %H:%M:%S UTC")
 
-          ✅ Python: mstamp installed and imports successfully
-          ✅ Ruby: mstamp installed and requires successfully
-          ✅ Node.js: mstamp installed and requires successfully
+          ✅ Python: tree-time installed and imports successfully
+          ✅ Ruby: tree-time installed and requires successfully
+          ✅ Node.js: tree-time installed and requires successfully
 
           All three language bindings work together without build tools!
           EOF
@@ -613,7 +613,7 @@ jobs:
       - name: List artifacts
         run: |
           echo "Artifacts to upload:"
-          find artifacts/ -type f -name "mstamp-cli*" -o -name "*.sha256" -o -name "*.sh" -o -name "*.rb"
+          find artifacts/ -type f -name "tree-time-cli*" -o -name "*.sha256" -o -name "*.sh" -o -name "*.rb"
 
       - name: Create draft release
         env:
@@ -639,7 +639,7 @@ jobs:
           - Checksums
 
           To publish, delete this draft and push a real git tag." \
-            artifacts/mstamp-cli* || true
+            artifacts/tree-time-cli* || true
 
       - name: Release info
         run: |

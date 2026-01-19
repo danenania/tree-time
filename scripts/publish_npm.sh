@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publish mstamp to npm (dry-run mode)
+# Publish tree-time to npm (dry-run mode)
 #
 # NOTE: This script is for LOCAL TESTING ONLY (dry-run validation).
 # CI/CD uses matrix builds to create prebuilt binaries for:
@@ -13,9 +13,9 @@ set -euo pipefail
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 
-cd "$REPO_ROOT/mstamp-node"
+cd "$REPO_ROOT/tree-time-node"
 
-echo "==> Publishing mstamp to npm (dry-run)"
+echo "==> Publishing tree-time to npm (dry-run)"
 echo ""
 
 echo "--- Building native module"

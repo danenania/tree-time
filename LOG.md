@@ -1,4 +1,6 @@
-# mstamp Development Log
+# tree-time Development Log
+
+- Project name updated to tree-time.
 
 ## Session 1: 2025-10-10
 
@@ -7,7 +9,7 @@
 **Started:** Setup workspace configuration for multi-language build pipeline
 
 #### Workspace Configuration Attempt #1
-- Created root `Cargo.toml` with workspace members including `mstamp-rb`
+- Created root `Cargo.toml` with workspace members including `tree-time-rb`
 - Added cargo-dist configuration
 - **Issue:** Encountered Ruby gem build failures
 
@@ -21,9 +23,9 @@
 **Key Finding:** Ruby gem builds successfully via `bundle exec rake compile` but fails via `cargo check --workspace`
 
 **Resolution:** Keep Ruby gem separate from workspace
-1. Removed `mstamp-rb` from workspace members
-2. Added `exclude = ["mstamp-rb"]` to root `Cargo.toml`
-3. Added empty `[workspace]` declaration to `mstamp-rb/Cargo.toml`
+1. Removed `tree-time-rb` from workspace members
+2. Added `exclude = ["tree-time-rb"]` to root `Cargo.toml`
+3. Added empty `[workspace]` declaration to `tree-time-rb/Cargo.toml`
 4. Ruby gem now builds independently via bundle/rake
 
 #### Process Guidelines
@@ -34,7 +36,7 @@
 
 #### Metadata Updates
 - Updated author to "Dane Schneider" across all packages
-- Updated repository URLs to `https://github.com/danenania/mstamp`
+- Updated repository URLs to `https://github.com/danenania/tree-time`
 - Verified workspace builds: `cargo check --workspace` ✅
 - Verified Ruby gem builds: `bundle exec rake compile` ✅
 
@@ -69,7 +71,7 @@
 1. **scripts/build_core.sh**
    - Runs cargo fmt check
    - Runs cargo clippy (non-blocking, warnings only)
-   - Runs cargo test for mstamp-core
+   - Runs cargo test for tree-time-core
    - All tests pass (34 tests)
 
 2. **scripts/build_cli.sh**
@@ -139,7 +141,7 @@
 #### Publish Scripts Created (Incremental Validation)
 
 **Script 1: publish_crates.sh** ✅
-- Runs `cargo publish --dry-run` for mstamp-core
+- Runs `cargo publish --dry-run` for tree-time-core
 - Shows package list and metadata
 - Verified in isolation: Package builds and validates successfully
 - Warning: Missing description/license (acceptable for dry-run)
@@ -175,10 +177,10 @@
 #### Final Verification
 - Ran `./scripts/test_dry_run.sh`
 - **Result:** ✅ All 4 dry-run publishes passed
-  - crates.io (mstamp-core) ✅
-  - npm (mstamp) ✅
-  - PyPI (mstamp) ✅
-  - RubyGems (mstamp) ✅
+  - crates.io (tree-time-core) ✅
+  - npm (tree-time) ✅
+  - PyPI (tree-time) ✅
+  - RubyGems (tree-time) ✅
 
 **Key Achievement:** No actual uploads performed, all validations passed. Ready for production release.
 
@@ -201,8 +203,8 @@
 
 #### Configuration (Incremental Validation)
 
-**Task 1: Add metadata to mstamp-cli** ✅
-- Added description, homepage, repository, authors, license to mstamp-cli/Cargo.toml
+**Task 1: Add metadata to tree-time-cli** ✅
+- Added description, homepage, repository, authors, license to tree-time-cli/Cargo.toml
 - Required for Homebrew formula generation
 
 **Task 2: Generate GitHub workflow** ✅
@@ -219,10 +221,10 @@
 - **Issue #1:** Python (PyO3) failed to link on macOS - missing Python symbols
 - **Issue #2:** Linux cross-compile failed - requires PYO3_CROSS_PYTHON_VERSION
 - **Root cause:** Language bindings have special build requirements that conflict with cargo cross-compilation
-- **Solution:** Removed mstamp-py and mstamp-node from workspace members
-  - Added `[workspace]` to mstamp-py/Cargo.toml (independent workspace)
-  - Added `[workspace]` to mstamp-node/Cargo.toml (independent workspace)
-  - Updated root Cargo.toml to only include mstamp-core and mstamp-cli
+- **Solution:** Removed tree-time-py and tree-time-node from workspace members
+  - Added `[workspace]` to tree-time-py/Cargo.toml (independent workspace)
+  - Added `[workspace]` to tree-time-node/Cargo.toml (independent workspace)
+  - Updated root Cargo.toml to only include tree-time-core and tree-time-cli
   - Language bindings will be built via their native toolchains (maturin, npm) in Phase 6
 
 #### Build Scripts
@@ -247,22 +249,22 @@
 **Local build test** ✅
 - macOS aarch64 binary: ✅ Built successfully (1.8MB)
 - Linux cross-compile: ⚠️ Expected failure (will be handled by GitHub Actions Linux runners)
-- Binary smoke test: ✅ `mstamp --version` works correctly
+- Binary smoke test: ✅ `tree-time --version` works correctly
 
 **Cargo-dist plan verification** ✅
 ```
 announcing v0.1.0
-  mstamp-cli 0.1.0
+  tree-time-cli 0.1.0
     - source.tar.gz + checksum
-    - mstamp-cli-installer.sh (shell installer)
-    - mstamp-cli.rb (Homebrew formula)
+    - tree-time-cli-installer.sh (shell installer)
+    - tree-time-cli.rb (Homebrew formula)
     - binaries for 4 platforms + checksums
 ```
 
 #### Key Decisions
 
 **Workspace Structure**
-- **Decision:** Exclude language bindings (mstamp-py, mstamp-node) from root workspace
+- **Decision:** Exclude language bindings (tree-time-py, tree-time-node) from root workspace
 - **Rationale:**
   - cargo-dist builds with `--workspace` flag
   - Language bindings have complex cross-compilation requirements
@@ -270,10 +272,10 @@ announcing v0.1.0
   - Node.js needs Node.js for each target platform
   - These dependencies aren't available in cargo cross-compilation environment
 - **Implementation:**
-  - Language bindings are independent workspaces (like mstamp-rb)
+  - Language bindings are independent workspaces (like tree-time-rb)
   - Built via their native toolchains (maturin, npm, rake)
   - Published separately in Phase 6
-  - Root workspace only includes mstamp-core and mstamp-cli
+  - Root workspace only includes tree-time-core and tree-time-cli
 
 **Cross-Compilation Strategy**
 - **Decision:** Accept that local builds only work for native platform
@@ -301,7 +303,7 @@ announcing v0.1.0
 
 **Created scripts/install.sh** ✅
 - Adapted from plandex installer script
-- Streamlined for mstamp (removed alias creation, v1/v2 migration logic)
+- Streamlined for tree-time (removed alias creation, v1/v2 migration logic)
 - Added comprehensive error handling
 
 **Platform Detection** ✅
@@ -311,8 +313,8 @@ announcing v0.1.0
 - Exits with helpful error for unsupported platforms/architectures
 
 **Installation Logic** ✅
-- Downloads from GitHub releases: `${RELEASES_URL}/v${VERSION}/mstamp-cli-${ARCH}-${PLATFORM}.tar.xz`
-- Auto-detects latest version via GitHub API if MSTAMP_VERSION not set
+- Downloads from GitHub releases: `${RELEASES_URL}/v${VERSION}/tree-time-cli-${ARCH}-${PLATFORM}.tar.xz`
+- Auto-detects latest version via GitHub API if TREE_TIME_VERSION not set
 - Handles permissions:
   - Attempts direct install to /usr/local/bin
   - Falls back to sudo if needed
@@ -331,18 +333,18 @@ announcing v0.1.0
 
 **Platform detection test** ✅
 - Correctly detects: aarch64-apple-darwin on macOS ARM
-- Generates correct artifact name: mstamp-cli-aarch64-apple-darwin.tar.xz
+- Generates correct artifact name: tree-time-cli-aarch64-apple-darwin.tar.xz
 
 **URL format verification** ✅
 - Generated URL matches cargo-dist release structure
 - Confirmed artifact names match `cargo dist plan` output:
-  - mstamp-cli-aarch64-apple-darwin.tar.xz
-  - mstamp-cli-aarch64-unknown-linux-gnu.tar.xz
-  - mstamp-cli-x86_64-apple-darwin.tar.xz
-  - mstamp-cli-x86_64-unknown-linux-gnu.tar.xz
+  - tree-time-cli-aarch64-apple-darwin.tar.xz
+  - tree-time-cli-aarch64-unknown-linux-gnu.tar.xz
+  - tree-time-cli-x86_64-apple-darwin.tar.xz
+  - tree-time-cli-x86_64-unknown-linux-gnu.tar.xz
 
 **Alternative installer** ℹ️
-- cargo-dist also generates `mstamp-cli-installer.sh` in releases
+- cargo-dist also generates `tree-time-cli-installer.sh` in releases
 - Provides alternative installation method
 - Added note in scripts/install.sh header
 
@@ -350,12 +352,12 @@ announcing v0.1.0
 
 **Direct install (latest version):**
 ```bash
-curl --proto '=https' --tlsv1.2 -LsSf https://raw.githubusercontent.com/danenania/mstamp/main/scripts/install.sh | sh
+curl --proto '=https' --tlsv1.2 -LsSf https://raw.githubusercontent.com/danenania/tree-time/main/scripts/install.sh | sh
 ```
 
 **Install specific version:**
 ```bash
-MSTAMP_VERSION=0.1.0 curl --proto '=https' --tlsv1.2 -LsSf https://raw.githubusercontent.com/danenania/mstamp/main/scripts/install.sh | sh
+TREE_TIME_VERSION=0.1.0 curl --proto '=https' --tlsv1.2 -LsSf https://raw.githubusercontent.com/danenania/tree-time/main/scripts/install.sh | sh
 ```
 
 #### Commits
@@ -437,19 +439,19 @@ MSTAMP_VERSION=0.1.0 curl --proto '=https' --tlsv1.2 -LsSf https://raw.githubuse
 - Enhanced existing cargo-dist generated workflow
 - **Base workflow:** cargo-dist handles CLI binary releases (already present)
 - **Added publishing jobs:**
-  1. **publish-crates:** Publishes mstamp-core to crates.io
+  1. **publish-crates:** Publishes tree-time-core to crates.io
      - Runs after successful GitHub release
      - Uses `CARGO_REGISTRY_TOKEN` secret
      - Skips if secret not configured
-  2. **publish-npm:** Publishes mstamp package to npm
+  2. **publish-npm:** Publishes tree-time package to npm
      - Builds native module with Node.js 20
      - Uses `NPM_TOKEN` secret
      - Skips if secret not configured
-  3. **publish-pypi:** Publishes mstamp package to PyPI
+  3. **publish-pypi:** Publishes tree-time package to PyPI
      - Builds wheel with maturin
      - Uses `PYPI_API_TOKEN` secret
      - Skips if secret not configured
-  4. **publish-rubygems:** Publishes mstamp gem to RubyGems
+  4. **publish-rubygems:** Publishes tree-time gem to RubyGems
      - Builds gem with bundle/rake (per CLAUDE.md Ruby requirements)
      - Uses `RUBYGEMS_API_KEY` secret
      - Skips if secret not configured
@@ -532,7 +534,7 @@ Currently, language bindings (Python, Ruby, Node.js) require users to have:
 - Platform-specific build tools (Python dev headers, Ruby dev headers, Node build tools)
 - Correct environment configuration
 
-This creates a high barrier to entry for users who just want `pip install mstamp`, `gem install mstamp`, or `npm install mstamp` to work out of the box.
+This creates a high barrier to entry for users who just want `pip install tree-time`, `gem install tree-time`, or `npm install tree-time` to work out of the box.
 
 **Goal:** Publish prebuilt binaries for all major platforms so users can install without any Rust or build tool dependencies.
 
@@ -552,7 +554,7 @@ This creates a high barrier to entry for users who just want `pip install mstamp
 **2. Ruby: rake-compiler-dock (Ruby standard for cross-compilation)**
 - **Why:** Established Ruby ecosystem tool for building native gems
 - **Platforms:** x86_64-linux, arm64-darwin, x86_64-darwin
-- **Output:** Platform-specific native gems (mstamp-0.1.0-x86_64-linux.gem, etc.)
+- **Output:** Platform-specific native gems (tree-time-0.1.0-x86_64-linux.gem, etc.)
 - **Advantages:**
   - Docker-based isolation ensures clean builds
   - Standard approach used by many gems (nokogiri, sqlite3, etc.)
@@ -582,7 +584,7 @@ This creates a high barrier to entry for users who just want `pip install mstamp
 - Replace current publish-pypi job (single ubuntu build) with maturin-action matrix
 - Build wheels for 2 OS × 2 arch × 4 Python versions = 16 wheels
 - Add staging workflow jobs: build-python-wheels + test-python-wheels
-- Smoke test: Download wheel, `pip install`, verify `import mstamp`
+- Smoke test: Download wheel, `pip install`, verify `import tree_time`
 - **GATE:** All wheels install without Rust on ubuntu + macos
 
 **Phase 7.2: Ruby Native Gems**
@@ -590,7 +592,7 @@ This creates a high barrier to entry for users who just want `pip install mstamp
 - Replace current publish-rubygems job with Docker-based matrix build
 - Build 3 platform-specific gems (Linux x86_64, macOS x86_64, macOS arm64)
 - Add staging workflow jobs: build-ruby-gems + test-ruby-gems
-- Smoke test: Download gem, `gem install`, verify `require 'mstamp'`
+- Smoke test: Download gem, `gem install`, verify `require 'tree_time'`
 - **GATE:** All gems install without dev tools on ubuntu + macos
 
 **Phase 7.3: Node.js Prebuilt Binaries**
@@ -598,7 +600,7 @@ This creates a high barrier to entry for users who just want `pip install mstamp
 - Replace current publish-npm job with napi-rs action matrix
 - Build 5 platform binaries (2 macOS + 2 Linux + 1 Windows)
 - Add staging workflow jobs: build-node-prebuilds + test-node-packages
-- Smoke test: Download tarball, `npm install`, verify `require('mstamp')`
+- Smoke test: Download tarball, `npm install`, verify `require('tree-time')`
 - **GATE:** All prebuilds work on ubuntu + macos + windows
 
 **Phase 7.4: Unified Validation**
@@ -659,7 +661,7 @@ This creates a high barrier to entry for users who just want `pip install mstamp
 - Added `test-python-wheels` smoke test job
   - Tests on ubuntu-latest and macos-latest
   - Downloads all wheels, installs platform-appropriate wheel
-  - Verifies `import mstamp` works
+  - Verifies `import tree_time` works
   - Uses Python 3.11 for testing (representative version)
 - Updated `create-draft-release` to depend on test-python-wheels
 
@@ -685,7 +687,7 @@ This creates a high barrier to entry for users who just want `pip install mstamp
 - `scripts/rb_build_gems.sh` - Docker-based cross-compilation for Linux platforms
   - Uses `larskanis/rake-compiler-dock:1.5.0` Docker images
   - Builds x86_64-linux and aarch64-linux gems via QEMU
-  - Mounts mstamp-rb directory as /work in container
+  - Mounts tree-time-rb directory as /work in container
   - Runs `bundle install && rake clean && rake native:PLATFORM gem`
 - `scripts/rb_build_one.sh` - Local host-platform native gem build
   - Initializes rbenv for correct Ruby version
@@ -728,7 +730,7 @@ This creates a high barrier to entry for users who just want `pip install mstamp
   - Tests on ubuntu-latest and macos-latest
   - Downloads all gem artifacts
   - Installs platform-appropriate gem (x86_64-linux for Linux, arm64/x86_64-darwin for macOS)
-  - Verifies `ruby -r mstamp -e 'puts Mstamp::VERSION'` works
+  - Verifies `ruby -r tree_time -e 'puts TreeTime::VERSION'` works
 - Updated `create-draft-release` to depend on test-ruby-gems
 - Updated draft release notes to list Ruby gems alongside Python wheels
 

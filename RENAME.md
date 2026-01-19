@@ -1,4 +1,4 @@
-# Rename Plan: mstamp -> tree-time
+# Rename Plan: tree-time -> tree-time
 
 ## Principles
 - Keep current behavior and logic unchanged; rename only.
@@ -16,13 +16,13 @@
   - Ruby gem: `tree-time` (gem), module `TreeTime`
 
 ## Scope (What must change)
-- Directory names containing `mstamp`
+- Directory names containing `tree-time`
 - Repository metadata: README, LOG, CLAUDE, CHANGELOG, LICENSE headers if present
 - CLI binary name and scripts invoking it
 - Package manifests: Cargo.toml, pyproject.toml, package.json, gemspec
 - Language module paths/identifiers and import paths
 - CI/build scripts and publish scripts
-- Test fixtures and snapshots referencing `mstamp`
+- Test fixtures and snapshots referencing `tree-time`
 - Documentation examples and usage snippets
 
 ## Exclusions
@@ -32,8 +32,8 @@
 
 ## Execution Steps
 1. Create a fresh rename branch from current clean baseline.
-2. Inventory all references to `mstamp` (case variants) and list affected files.
-3. Rename top-level directories and internal folders that contain `mstamp`.
+2. Inventory all references to `tree-time` (case variants) and list affected files.
+3. Rename top-level directories and internal folders that contain `tree-time`.
 4. Update package manifests for each language target.
 5. Update CLI binary name and add `tt` alias.
 6. Update code-level module names/imports to new names.

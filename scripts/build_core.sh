@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and test mstamp-core with full checks
+# Build and test tree-time-core with full checks
 
 set -euo pipefail
 
@@ -8,19 +8,19 @@ REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 
 cd "$REPO_ROOT"
 
-echo "==> Building mstamp-core"
+echo "==> Building tree-time-core"
 echo ""
 
 echo "--- Running cargo fmt check"
-cargo fmt --package mstamp -- --check
+cargo fmt --package tree-time -- --check
 
 echo ""
 echo "--- Running cargo clippy (warnings only, non-blocking)"
-cargo clippy --package mstamp -- -D warnings || echo "⚠️  Clippy warnings present (non-blocking)"
+cargo clippy --package tree-time -- -D warnings || echo "⚠️  Clippy warnings present (non-blocking)"
 
 echo ""
 echo "--- Running cargo test"
-cargo test --package mstamp
+cargo test --package tree-time
 
 echo ""
-echo "✅ mstamp-core build and tests passed"
+echo "✅ tree-time-core build and tests passed"

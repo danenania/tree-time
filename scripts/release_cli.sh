@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# release_cli.sh - Create and push a release tag for mstamp-cli
+# release_cli.sh - Create and push a release tag for tree-time-cli
 #
 # This script helps create release tags that trigger the GitHub Actions release workflow.
 # The workflow (defined in .github/workflows/release.yml) will:
@@ -53,7 +53,7 @@ fi
 
 # Show current version in Cargo.toml files
 echo "Current versions in Cargo.toml files:"
-grep "^version" mstamp-cli/Cargo.toml || true
+grep "^version" tree-time-cli/Cargo.toml || true
 echo ""
 
 # Confirm with user
@@ -89,7 +89,7 @@ echo "  - Upload artifacts and installers"
 echo "  - Publish Homebrew formula"
 echo ""
 echo "Monitor progress at:"
-echo "  https://github.com/danenania/mstamp/actions"
+echo "  https://github.com/danenania/tree-time/actions"
 echo ""
 echo "Release will be available at:"
-echo "  https://github.com/danenania/mstamp/releases/tag/$TAG"
+echo "  https://github.com/danenania/tree-time/releases/tag/$TAG"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publish mstamp-core to crates.io (dry-run mode)
+# Publish tree-time-core to crates.io (dry-run mode)
 
 set -euo pipefail
 
@@ -8,14 +8,14 @@ REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 
 cd "$REPO_ROOT"
 
-echo "==> Publishing mstamp to crates.io (dry-run)"
+echo "==> Publishing tree-time to crates.io (dry-run)"
 echo ""
 
-echo "--- Running cargo publish --dry-run for mstamp"
-cargo publish --package mstamp --dry-run
+echo "--- Running cargo publish --dry-run for tree-time"
+cargo publish --package tree-time --dry-run
 
 echo ""
-echo "✅ Dry-run publish successful for mstamp"
+echo "✅ Dry-run publish successful for tree-time"
 echo ""
 echo "📦 Package details:"
-cargo package --package mstamp --list | head -20
+cargo package --package tree-time --list | head -20

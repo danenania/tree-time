@@ -1,8 +1,8 @@
-# mstamp: Build + Publish + Distribution Pipeline - Implementation Plan
+# tree-time: Build + Publish + Distribution Pipeline - Implementation Plan
 
 ## Overview
 
-Implement a complete, reproducible, minimal pipeline for building, testing, publishing, and distributing all mstamp deliverables across multiple platforms and languages.
+Implement a complete, reproducible, minimal pipeline for building, testing, publishing, and distributing all tree-time deliverables across multiple platforms and languages.
 
 ---
 
@@ -11,18 +11,18 @@ Implement a complete, reproducible, minimal pipeline for building, testing, publ
 ### 1.1 Workspace Setup ✅
 - ✅ Create root `Cargo.toml` workspace manifest
 - ✅ Configure workspace members (core, CLI, node, py)
-- ✅ Exclude `mstamp-rb` (built via bundle/rake, not cargo)
+- ✅ Exclude `tree-time-rb` (built via bundle/rake, not cargo)
 - ✅ Add cargo-dist configuration for cross-platform builds
 - ✅ Verify workspace builds: `cargo check --workspace`
 
 ### 1.2 Ruby Gem Independence ✅
-- ✅ Add empty `[workspace]` to `mstamp-rb/Cargo.toml`
+- ✅ Add empty `[workspace]` to `tree-time-rb/Cargo.toml`
 - ✅ Verify gem builds via `bundle exec rake compile`
 - ✅ Confirm gem loads and exports methods
 
 ### 1.3 Metadata Updates ✅
 - ✅ Update author metadata across all packages
-- ✅ Update repository URLs to `https://github.com/danenania/mstamp`
+- ✅ Update repository URLs to `https://github.com/danenania/tree-time`
 - ✅ Commit: "Complete Phase 1: Project foundation"
 
 ### 1.4 Process Documentation ✅
@@ -39,7 +39,7 @@ Implement a complete, reproducible, minimal pipeline for building, testing, publ
 
 ### 2.1 Build Scripts ✅
 - ✅ Create `scripts/` directory structure
-- ✅ Create `scripts/build_core.sh` - fmt, clippy (non-blocking), test for mstamp-core
+- ✅ Create `scripts/build_core.sh` - fmt, clippy (non-blocking), test for tree-time-core
 - ✅ Create `scripts/build_cli.sh` - build + smoke test CLI binary
 - ✅ Create `scripts/test_all.sh` - orchestrate all builds (Rust/npm/Python/Ruby)
 
@@ -56,7 +56,7 @@ Implement a complete, reproducible, minimal pipeline for building, testing, publ
 ## Phase 3: Dry-Run Publish Scripts ✅ COMPLETE
 
 ### 3.1 Publish Scripts ✅
-- ✅ Create `scripts/publish_crates.sh` - publish mstamp-core with `--dry-run`
+- ✅ Create `scripts/publish_crates.sh` - publish tree-time-core with `--dry-run`
 - ✅ Create `scripts/publish_npm.sh` - npm publish with `--dry-run`
 - ✅ Create `scripts/publish_pypi.sh` - maturin build + twine check
 - ✅ Create `scripts/publish_ruby.sh` - gem build + inspect (dry-run)
@@ -99,7 +99,7 @@ Implement a complete, reproducible, minimal pipeline for building, testing, publ
 - ✅ Auto-detect OS/arch (Linux, macOS, FreeBSD)
 - ✅ Handle Docker, WSL, and sudo cases
 - ✅ Download from GitHub releases
-- ✅ Install to `/usr/local/bin/mstamp`
+- ✅ Install to `/usr/local/bin/tree-time`
 
 ### 5.2 Testing ✅
 - ✅ Test installer logic locally (without actual download)
@@ -122,7 +122,7 @@ Implement a complete, reproducible, minimal pipeline for building, testing, publ
 - ✅ Enhance `.github/workflows/release.yml` (from cargo-dist)
 - ✅ Trigger: tag push (`v*`)
 - ✅ Jobs:
-  - Publish mstamp-core to crates.io
+  - Publish tree-time-core to crates.io
   - Release CLI binaries via cargo-dist
   - Publish npm package
   - Publish Python package to PyPI
@@ -146,7 +146,7 @@ Implement a complete, reproducible, minimal pipeline for building, testing, publ
 
 ## Phase 7: Prebuilt Language Bindings ✅ COMPLETE
 
-**Goal:** Enable users to install mstamp without a Rust toolchain via `pip install mstamp`, `gem install mstamp`, and `npm install mstamp` on all major platforms.
+**Goal:** Enable users to install tree-time without a Rust toolchain via `pip install tree-time`, `gem install tree-time`, and `npm install tree-time` on all major platforms.
 
 **Success Criteria:**
 - Python: Works on macOS (arm64/x86_64), Linux (arm64/x86_64) without Rust
@@ -221,13 +221,13 @@ Implement a complete, reproducible, minimal pipeline for building, testing, publ
 
 ## Key Decision: Ruby Gem Build Strategy
 
-**Decision:** Keep `mstamp-rb` outside the Rust workspace, build via `bundle exec rake`.
+**Decision:** Keep `tree-time-rb` outside the Rust workspace, build via `bundle exec rake`.
 
 **Reason:** `magnus 0.8.2` + recent `rb-sys` versions have compatibility issues in Cargo's workspace resolver. The gem builds cleanly via Ruby's native toolchain.
 
 **Implementation:**
-- Root `Cargo.toml` excludes `mstamp-rb`
-- `mstamp-rb/Cargo.toml` has empty `[workspace]` declaration
+- Root `Cargo.toml` excludes `tree-time-rb`
+- `tree-time-rb/Cargo.toml` has empty `[workspace]` declaration
 - CI/CD has separate job for Ruby gem build/publish
 
 ---

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and smoke test the mstamp CLI binary
+# Build and smoke test the tree-time CLI binary
 
 set -euo pipefail
 
@@ -8,15 +8,15 @@ REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 
 cd "$REPO_ROOT"
 
-echo "==> Building mstamp CLI"
+echo "==> Building tree-time CLI"
 echo ""
 
-echo "--- Running cargo build for mstamp-cli"
-cargo build --package mstamp-cli --release
+echo "--- Running cargo build for tree-time-cli"
+cargo build --package tree-time-cli --release
 
 echo ""
 echo "--- Smoke testing CLI binary"
-BINARY="./target/release/mstamp"
+BINARY="./target/release/tree-time"
 
 if [ ! -f "$BINARY" ]; then
     echo "❌ Error: Binary not found at $BINARY"
@@ -32,4 +32,4 @@ echo "Testing: $BINARY --version"
 "$BINARY" --version
 
 echo ""
-echo "✅ mstamp CLI build and smoke tests passed"
+echo "✅ tree-time CLI build and smoke tests passed"

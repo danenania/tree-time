@@ -13,7 +13,7 @@ set -euo pipefail
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 
-cd "$REPO_ROOT/mstamp-py"
+cd "$REPO_ROOT/tree-time-py"
 
 echo "==> Building and validating Python package for PyPI"
 echo ""

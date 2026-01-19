@@ -190,13 +190,13 @@ When working on a multi-step task where each sub-task can be independently teste
 ```bash
 # Step 1: Fix Python ONLY
 # - Modify only Python test setup
-# - Run: cd mstamp-py && <test command>
+# - Run: cd tree-time-py && <test command>
 # - Verify it passes in isolation
 # - Commit: "Fix Python tests"
 
 # Step 2: Fix Ruby ONLY
 # - Modify only Ruby test setup
-# - Run: cd mstamp-rb && <test command>
+# - Run: cd tree-time-rb && <test command>
 # - Verify it passes in isolation
 # - Commit: "Fix Ruby tests"
 
@@ -389,9 +389,9 @@ jobs:
         # Downloads ALL wheels
       - run: |
           # Install platform-specific wheel
-          pip install ./artifacts/mstamp-*-$PLATFORM-*.whl
+          pip install ./artifacts/tree-time-*-$PLATFORM-*.whl
           # Verify it works
-          python -c "import mstamp; print(mstamp.__version__)"
+          python -c "import tree_time; print(tree_time.__version__)"
 ```
 
 ### Key Guidelines

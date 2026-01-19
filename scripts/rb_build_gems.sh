@@ -2,8 +2,8 @@
 # Build Ruby native gems for multiple platforms using rake-compiler-dock
 #
 # Produces platform-specific gems:
-#   - mstamp-0.1.0-x86_64-linux.gem
-#   - mstamp-0.1.0-aarch64-linux.gem
+#   - tree-time-0.1.0-x86_64-linux.gem
+#   - tree-time-0.1.0-aarch64-linux.gem
 #
 # macOS gems (arm64-darwin, x86_64-darwin) should be built natively on macOS runners
 # since cross-compiling for macOS in Docker is not practical.
@@ -12,7 +12,7 @@ set -euo pipefail
 
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"
-GEM_DIR="$REPO_ROOT/mstamp-rb"
+GEM_DIR="$REPO_ROOT/tree-time-rb"
 
 cd "$GEM_DIR"
 

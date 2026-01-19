@@ -5,7 +5,7 @@ This file contains potential improvements that are NOT currently in scope but mi
 ## Build & Testing
 
 ### Clippy Strict Mode
-**Context:** During Phase 2, we hit ~9 clippy warnings in mstamp-core (style issues like collapsible_if, len_zero, etc.)
+**Context:** During Phase 2, we hit ~9 clippy warnings in tree-time-core (style issues like collapsible_if, len_zero, etc.)
 
 **Idea:** Add strict clippy checking as an optional, non-blocking step
 - Current: Clippy runs with `-D warnings` (blocks on any warning)
