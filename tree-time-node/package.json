@@ -49,6 +49,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/danenania/tree-time"
+    "url": "git+https://github.com/danenania/tree-time.git"
   }
 }
