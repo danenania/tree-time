@@ -1,0 +1,19 @@
+[package]
+name = "tree-time-node"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+tree-time-core = { path = "../tree-time-core", package = "tree-time" }
+napi = { version = "2", features = ["napi8", "chrono_date"] }
+napi-derive = "2"
+chrono = "0.4"
+
+[build-dependencies]
+napi-build = "2"
+
+# Independent workspace - not part of root workspace
+[workspace]

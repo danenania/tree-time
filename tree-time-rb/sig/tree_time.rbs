@@ -1,0 +1,48 @@
+# Type signatures for TreeTime module
+
+module TreeTime
+  VERSION: String
+
+  class Error < StandardError
+  end
+
+  type options = {
+    exclude?: Array[String],
+    include?: Array[String],
+    follow_symlinks?: bool,
+    gitignore?: bool,
+    ignore_hidden?: bool,
+    max_depth?: Integer,
+    threads?: Integer,
+    timeout_ms?: Integer,
+    cwd?: String
+  }
+
+  # Returns the latest modification time as nanoseconds since UNIX epoch
+  #
+  # @param paths Variable number of file/directory paths to check
+  # @param options Optional keyword arguments for configuration
+  # @return Integer nanoseconds since UNIX epoch
+  def self.latest_mtime: (*String paths, **options) -> Integer
+
+  # Returns the latest modification time as milliseconds since UNIX epoch
+  #
+  # @param paths Variable number of file/directory paths to check
+  # @param options Optional keyword arguments for configuration
+  # @return Integer milliseconds since UNIX epoch
+  def self.latest_mtime_ms: (*String paths, **options) -> Integer
+
+  # Returns the latest modification time as a Ruby Time object
+  #
+  # @param paths Variable number of file/directory paths to check
+  # @param options Optional keyword arguments for configuration
+  # @return Time UTC Time object
+  def self.latest_mtime_time: (*String paths, **options) -> Time
+
+  # Returns the latest modification time as an RFC3339 UTC timestamp string
+  #
+  # @param paths Variable number of file/directory paths to check
+  # @param options Optional keyword arguments for configuration
+  # @return String RFC3339 timestamp with nanosecond precision
+  def self.latest_mtime_rfc3339: (*String paths, **options) -> String
+end

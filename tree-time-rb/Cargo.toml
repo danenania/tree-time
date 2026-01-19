@@ -1,0 +1,16 @@
+[workspace]
+# Empty workspace to make this crate independent from parent workspace
+
+[package]
+name = "tree-time-rb-native"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "tree_time"
+crate-type = ["cdylib"]
+
+[dependencies]
+tree_time = { path = "../tree-time-core", package = "tree-time" }
+magnus = "0.8"
+chrono = "0.4"

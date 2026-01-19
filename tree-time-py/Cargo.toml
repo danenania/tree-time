@@ -1,0 +1,16 @@
+[package]
+name = "tree-time-py"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "tree_time"
+crate-type = ["cdylib"]
+
+[dependencies]
+tree-time-core = { path = "../tree-time-core", package = "tree-time" }
+pyo3 = { version = "0.22", features = ["extension-module", "chrono"] }
+chrono = "0.4"
+
+# Independent workspace - not part of root workspace
+[workspace]

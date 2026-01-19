@@ -1,0 +1,20 @@
+# frozen_string_literal: true
+
+require "bundler/gem_tasks"
+require "rspec/core/rake_task"
+require "rb_sys/extensiontask"
+
+RSpec::Core::RakeTask.new(:spec)
+
+# Load gemspec (so tasks get metadata and version)
+gemspec = Gem::Specification.load("tree-time.gemspec")
+
+# Build the extension named "tree_time" (Init_tree_time, lib/tree_time/tree_time.bundle)
+RbSys::ExtensionTask.new("tree-time-rb-native", gemspec) do |ext|
+  ext.name          = "tree_time"
+  ext.ext_dir       = "ext/tree_time"
+  ext.lib_dir       = "lib/tree_time"
+  ext.config_script = "extconf.rb"  # force the root wrapper
+end
+
+task default: [:compile, :spec]

@@ -1,0 +1,22 @@
+[package]
+name = "tree-time-cli"
+version = "0.1.0"
+edition = "2024"
+description = "A flexible file timestamping utility"
+homepage = "https://github.com/danenania/tree-time"
+repository = "https://github.com/danenania/tree-time"
+authors = ["Dane Schneider"]
+license = "MIT"
+
+[dependencies]
+tree-time = { path = "../tree-time-core" }
+clap = { version = "4.5.47", features = ["derive"] }
+chrono = "0.4"
+
+[dev-dependencies]
+assert_cmd = "2.0"
+tempfile = "3.23"
+
+[[bin]]
+name = "tree-time"
+path = "src/main.rs"

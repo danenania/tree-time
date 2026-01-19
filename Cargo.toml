@@ -1,12 +1,12 @@
 [workspace]
 members = [
-    "mstamp-core",
-    "mstamp-cli",
+    "tree-time-core",
+    "tree-time-cli",
 ]
 # Language bindings excluded from workspace - they have special build requirements:
-# - mstamp-node: built via npm (napi-rs)
-# - mstamp-py: built via maturin (PyO3)
-# - mstamp-rb: built via bundle exec rake (magnus)
+# - tree-time-node: built via npm (napi-rs)
+# - tree-time-py: built via maturin (PyO3)
+# - tree-time-rb: built via bundle exec rake (magnus)
 # They will be published independently in Phase 6
 resolver = "2"
 
@@ -14,7 +14,7 @@ resolver = "2"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-repository = "https://github.com/danenania/mstamp"
+repository = "https://github.com/danenania/tree-time"
 authors = ["Dane Schneider"]
 
 [profile.release]
