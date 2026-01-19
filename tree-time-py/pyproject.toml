@@ -6,6 +6,7 @@ build-backend = "maturin"
 name = "tree-time"
 version = "0.1.0"
 description = "Fast, cross-language file mtime aggregation library"
+readme = "README.md"
 authors = [{name = "Dane Schneider", email = "dane@danenania.com"}]
 requires-python = ">=3.9"
 license = { text = "MIT" }
