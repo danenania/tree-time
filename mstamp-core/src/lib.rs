@@ -13,7 +13,6 @@ use std::{
     sync::{atomic::Ordering, Arc},
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
-use tracing;
 use walk::walk_paths;
 
 pub fn latest_mtime<I, P>(paths: I, opts: &Options) -> Result<SystemTime, Error>

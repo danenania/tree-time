@@ -47,7 +47,7 @@ where
     });
 
     let any_globs = path_infos.iter().any(|pi| pi.glob.is_some());
-    let has_filter_patterns = opts.exclude.len() > 0 || opts.include.len() > 0;
+    let has_filter_patterns = !opts.exclude.is_empty() || !opts.include.is_empty();
     let needs_groups = any_globs || has_filter_patterns;
     let mut has_group_with_abs = false;
 
@@ -82,9 +82,7 @@ where
             .into_values()
             .collect()
     } else {
-        let mut v = Vec::<Vec<PathBuf>>::new();
-        v.push(path_infos.iter().map(|pi| pi.root.clone()).collect());
-        v
+        vec![path_infos.iter().map(|pi| pi.root.clone()).collect()]
     };
 
     for group in groups.iter_mut() {
@@ -100,7 +98,7 @@ where
 
     if let Some(set) = skip_filters_for_relative.as_mut() {
         if let Some(abs_roots) = &abs_roots {
-            if abs_roots.len() > 0 {
+            if !abs_roots.is_empty() {
                 for glob in &opts.include {
                     let p = Path::new(glob);
                     if !p.is_absolute() {
@@ -152,9 +150,7 @@ where
 
         for pi in &path_infos {
             if let Some(glob) = &pi.glob {
-                if is_abs && &pi.root != head {
-                    continue;
-                } else if !is_abs && pi.root.is_absolute() {
+                if (is_abs && &pi.root != head) || (!is_abs && pi.root.is_absolute()) {
                     continue;
                 }
 
@@ -268,9 +264,6 @@ where
 
         walker.build_parallel().run(|| {
             // get per-thread refs
-            let deadline = deadline;
-            let follow_symlinks = follow_symlinks;
-            let has_allowlist = has_allowlist;
             let processor = Arc::clone(&processor);
             let visited_any = Arc::clone(&visited_any);
             let timed_out = Arc::clone(&timed_out);
@@ -288,7 +281,7 @@ where
 
                         let path = entry.path();
                         let ft = entry.file_type();
-                        let is_dir = ft.map_or(false, |ft| ft.is_dir());
+                        let is_dir = ft.is_some_and(|ft| ft.is_dir());
 
                         // ensure overrides match
                         // this is needed because in some cases we will traverse directories to drill into matched paths, but we don't actually want to use the mtime of the ancestor dirs or mark them as 'visited'
@@ -309,7 +302,7 @@ where
 
                         let is_link = ft.map_or_else(
                             || {
-                                fs::symlink_metadata(path).map_or(false,|m| {
+                                fs::symlink_metadata(path).is_ok_and(|m| {
                                     let sl = m.file_type().is_symlink();
                                     if sl { cached_symlink_meta = Some(m); }
                                     sl
@@ -330,7 +323,7 @@ where
                             return WalkState::Continue;
                         };
 
-                        processor(&entry, &path, &meta)
+                        processor(&entry, path, &meta)
                     }
                     Err(err) => {
                         tracing::warn!(error=?err, "skipping path due to error");
