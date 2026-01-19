@@ -43,19 +43,19 @@ latest_mtime(&["src"], &Options::default())?;
 ```javascript
 // Node.js
 import { latestMtime } from "mstamp";
-await latestMtime(["src"]);
+await latestMtime("src");
 ```
 
 ```python
 # Python
 from mstamp import latest_mtime
-latest_mtime(["src"])
+latest_mtime("src")
 ```
 
 ```ruby
 # Ruby
 require "mstamp"
-Mstamp.latest_mtime(["src"])
+Mstamp.latest_mtime("src")
 ```
 
 ## Key Features
