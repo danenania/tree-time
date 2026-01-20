@@ -145,7 +145,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-13, macos-14]
+        os: [ubuntu-latest, macos-13, macos-14, windows-latest]
         python-version: ['3.9', '3.10', '3.11', '3.12']
     steps:
       - uses: actions/checkout@v4
@@ -158,7 +158,7 @@ jobs:
       - name: Build wheels
         uses: PyO3/maturin-action@v1
         with:
-          target: ${{ matrix.os == 'ubuntu-latest' && 'x86_64' || matrix.os == 'macos-13' && 'x86_64' || 'aarch64' }}
+          target: ${{ matrix.os == 'ubuntu-latest' && 'x86_64' || matrix.os == 'macos-13' && 'x86_64' || matrix.os == 'windows-latest' && 'x86_64' || 'aarch64' }}
           args: --release --out dist --find-interpreter
           sccache: 'true'
           manylinux: auto
@@ -210,7 +210,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
         python-version: ['3.11']  # Test with one Python version
     steps:
       - uses: actions/checkout@v4
@@ -228,12 +228,15 @@ jobs:
           merge-multiple: true
 
       - name: Install wheel
+        shell: bash
         run: |
           # Find and install platform-appropriate wheel
           if [ "$(uname -s)" = "Linux" ]; then
             WHEEL=$(ls dist/tree-time-*-manylinux*.whl | grep -E "x86_64|aarch64" | head -1)
-          else
+          elif [ "$(uname -s)" = "Darwin" ]; then
             WHEEL=$(ls dist/tree-time-*-macosx*.whl | head -1)
+          else
+            WHEEL=$(ls dist/tree-time-*-win_amd64.whl | head -1)
           fi
           echo "Installing: $WHEEL"
           pip install "$WHEEL"
@@ -330,7 +333,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
 
@@ -483,7 +486,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
         python-version: ['3.11']
     steps:
       - uses: actions/checkout@v4
